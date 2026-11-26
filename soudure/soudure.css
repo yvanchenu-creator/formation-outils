@@ -1,0 +1,104 @@
+/* Styles propres au jeu « bonne ou mauvaise soudure » (le reste vient de shared/style.css) */
+
+.entete-cas { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.badge-vue { background: var(--c-primaire); color: #fff; }
+
+/* ---------- Le dessin, présenté comme sous une loupe ---------- */
+.loupe {
+  position: relative;
+  background: #0f1622;
+  border-radius: var(--rayon);
+  padding: 8px;
+  box-shadow: var(--ombre-forte);
+  margin: 0 auto;
+  /* largeur limitée pour que le dessin tienne en hauteur à l'écran */
+  max-width: min(760px, calc(58vh * 400 / 260 + 16px));
+}
+.dessin-soudure {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+html.projection .loupe { max-width: min(900px, calc(62vh * 400 / 260 + 16px)); }
+.loupe .marque-vue {
+  position: absolute; left: 16px; bottom: 14px;
+  background: rgba(15, 22, 34, .75); color: #fff;
+  font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+}
+.loupe.masquee .dessin-soudure { filter: blur(18px); }
+
+.cas-titre { margin: 0 0 2px; }
+.cas-contexte { margin: 0 0 12px; }
+
+/* ---------- Étape 1 : verdict ---------- */
+.verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.btn-verdict {
+  appearance: none; font: inherit; cursor: pointer;
+  border-radius: var(--rayon);
+  border: 3px solid transparent;
+  padding: 16px 10px;
+  font-size: 1.3rem; font-weight: 800;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  transition: transform .08s, filter .15s;
+}
+.btn-verdict .icone { font-size: 2rem; line-height: 1; }
+.btn-verdict .touche-txt { font-size: .75rem; font-weight: 700; opacity: .75; }
+.btn-verdict:active:not([disabled]) { transform: scale(.97); }
+.btn-verdict:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+.btn-verdict.bonne-soudure { background: var(--c-ok-fond); border-color: var(--c-ok); color: #11643a; }
+.btn-verdict.mauvaise-soudure { background: var(--c-ko-fond); border-color: var(--c-ko); color: #9b231d; }
+.btn-verdict:hover:not([disabled]) { filter: brightness(.96); }
+.btn-verdict[disabled] { cursor: default; opacity: .45; }
+.btn-verdict.choisi { opacity: 1; box-shadow: 0 0 0 4px var(--c-accent); }
+
+/* ---------- Étape 2 : quel défaut ---------- */
+.question-defaut { margin-top: 14px; }
+.question-defaut h3 { margin-bottom: 8px; }
+@media (min-width: 700px) {
+  .question-defaut .choix-liste { grid-template-columns: 1fr 1fr; }
+}
+
+.retour { margin-top: 14px; }
+
+/* ---------- Correction ---------- */
+.reponses { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin: 12px 0; }
+.reponse-bloc { border-radius: var(--rayon-petit); padding: 10px 12px; background: var(--c-surface-2); border: 2px solid var(--c-bord); }
+.reponse-bloc .etiquette { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--c-texte-doux); font-weight: 700; }
+.reponse-bloc .val { font-weight: 800; }
+.reponse-bloc.juste { border-color: var(--c-ok); background: var(--c-ok-fond); }
+.reponse-bloc.faux { border-color: var(--c-ko); background: var(--c-ko-fond); }
+
+.fiche-defaut { display: grid; gap: 8px; margin: 0; }
+.fiche-defaut dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--c-texte-doux); font-weight: 800; }
+.fiche-defaut dd { margin: 0 0 4px; }
+
+.criteres { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+
+/* ---------- Catalogue ---------- */
+.catalogue-intro { margin-bottom: 12px; }
+
+/* ---------- Accueil : leviers de vente ---------- */
+.leviers { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.leviers li {
+  background: #fff4e6; border: 1px solid #f7d4a8; border-radius: var(--rayon-petit);
+  padding: 8px 12px; font-weight: 600;
+}
+.leviers li::before { content: "💬 "; }
+
+/* ---------- Récapitulatif & pause ---------- */
+.recap-ligne { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--c-bord); }
+.recap-ligne:last-child { border-bottom: 0; }
+.recap-ligne .titre { flex: 1 1 auto; min-width: 0; }
+.recap-ligne .pts { font-weight: 800; font-variant-numeric: tabular-nums; }
+.a-revoir { display: flex; flex-wrap: wrap; gap: 8px; }
+.voile { position: fixed; inset: 0; background: rgba(12, 18, 32, .7); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.voile .carte { max-width: 420px; width: 100%; }
+
+@media (max-width: 520px) {
+  .loupe { padding: 5px; }
+  .btn-verdict { padding: 12px 6px; font-size: 1.1rem; }
+  .btn-verdict .icone { font-size: 1.6rem; }
+  .reponses { grid-template-columns: 1fr; }
+  .loupe { max-width: 100%; }
+}

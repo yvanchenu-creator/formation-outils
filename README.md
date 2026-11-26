@@ -10,7 +10,7 @@ Aucune installation, aucune connexion Internet nécessaire : ouvrez `index.html`
 |---|---|---|
 | Simulateur ampèremètre USB | `ampermetre/` | ✅ Disponible |
 | Démontage dans l'ordre | `demontage/` | ✅ Disponible |
-| Bonne ou mauvaise soudure | — | à venir |
+| Bonne ou mauvaise soudure | `soudure/` | ✅ Disponible |
 | Quiz buzzer en équipes | — | à venir |
 | Escape game de fin de formation | — | à venir |
 | Carte des vis par modèle | — | à venir |
@@ -28,6 +28,10 @@ ampermetre/
 demontage/
   sequences.js        ➜ LES SÉQUENCES : seul fichier à modifier pour le contenu
   index.html, app.js, demontage.css
+soudure/
+  cas.js              ➜ LES SOUDURES ET LES FICHES DÉFAUT : seul fichier à modifier pour le contenu
+  dessins.js          dessins SVG des soudures (aucune photo)
+  index.html, app.js, soudure.css
 ```
 
 ## Simulateur ampèremètre USB
@@ -72,3 +76,28 @@ l'autre (ex. éteindre / retirer la SIM). `regle: 1..4` relie l'étape à une r�
 
 L'ordre exact dépend du modèle précis. Les séquences restent au niveau des grandes étapes,
 et tout point incertain est marqué `aValider` (affiché avec ⚠ dans les fiches formateur).
+
+## Bonne ou mauvaise soudure
+
+- 3 niveaux (Débutant, Confirmé, Expert) + parcours complet, 25 soudures dessinées
+  (vues de dessus au microscope, vues en coupe, pattes de circuit, composant traversant).
+- Deux temps : 👍 bonne / 👎 mauvaise (touches B / M), puis le défaut parmi 3 ou 4 choix (A–D).
+- 50 points pour le verdict, 50 pour le défaut ; réponse parfaite = bonus de rapidité + combo.
+- 10 défauts : soudure froide, pont, manque, excès, composant décalé, composant dressé,
+  pastille arrachée, billes d'étain, surchauffe, patte soulevée.
+- Après chaque réponse, l'image affiche des repères (cercles) sur ce qu'il fallait voir.
+- Pause (P) : le chrono s'arrête et la soudure est floutée.
+- Mode correction, « Voir toutes les fiches » et **📖 Catalogue des défauts** (une fiche par
+  défaut avec un exemple, à projeter avant de jouer).
+
+### Modifier une soudure ou un défaut
+
+Ouvrez `soudure/cas.js` : `DEFAUTS` contient les fiches (signes, causes, risque, remède),
+`CAS` les soudures à juger. Chaque cas choisit une vue et un dessin (paramètres décrits en tête
+de `dessins.js`), le bon défaut et les leurres proposés.
+
+### ⚠ Précision technique
+
+Les dessins sont des schémas qui exagèrent les défauts pour qu'on les voie en salle. L'aspect
+réel dépend de l'alliage (le sans plomb est plus mat), de l'éclairage et du grossissement.
+Tout point incertain est marqué `aValider` et s'affiche avec ⚠ dans les fiches.

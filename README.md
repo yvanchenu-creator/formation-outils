@@ -11,7 +11,7 @@ Aucune installation, aucune connexion Internet nécessaire : ouvrez `index.html`
 | Simulateur ampèremètre USB | `ampermetre/` | ✅ Disponible |
 | Démontage dans l'ordre | `demontage/` | ✅ Disponible |
 | Bonne ou mauvaise soudure | `soudure/` | ✅ Disponible |
-| Quiz buzzer en équipes | — | à venir |
+| Quiz buzzer en équipes | `buzzer/` | ✅ Disponible |
 | Escape game de fin de formation | — | à venir |
 | Carte des vis par modèle | — | à venir |
 
@@ -32,6 +32,9 @@ soudure/
   cas.js              ➜ LES SOUDURES ET LES FICHES DÉFAUT : seul fichier à modifier pour le contenu
   dessins.js          dessins SVG des soudures (aucune photo)
   index.html, app.js, soudure.css
+buzzer/
+  questions.js        ➜ LES QUESTIONS DU QUIZ : seul fichier à modifier pour le contenu
+  index.html, app.js, buzzer.css
 ```
 
 ## Simulateur ampèremètre USB
@@ -101,3 +104,37 @@ de `dessins.js`), le bon défaut et les leurres proposés.
 Les dessins sont des schémas qui exagèrent les défauts pour qu'on les voie en salle. L'aspect
 réel dépend de l'alliage (le sans plomb est plus mat), de l'éclairage et du grossissement.
 Tout point incertain est marqué `aValider` et s'affiche avec ⚠ dans les fiches.
+
+## Quiz buzzer en équipes
+
+- 2 à 6 équipes (nom modifiable, une couleur et une touche de buzzer chacune).
+- 3 manches : Échauffement (100 pts), Confirmé (200 pts), Expert (300 pts) ; 50 questions
+  sur 6 thèmes (sécurité, leviers de vente, entonnoir, ampèremètre, démontage, soudure).
+- Déroulé : temps de lecture (buzzers fermés), puis la première équipe qui buzze répond à l'oral
+  et le formateur valide. Mauvaise réponse ou temps écoulé : l'équipe est bloquée, rebond pour
+  les autres. QCM, vrai ou faux, et questions ouvertes jugées par le formateur.
+- Pénalité facultative (−50 % des points), bonus de série (+50 à partir de 3 bonnes réponses
+  d'affilée), ajustement manuel des scores entre les manches.
+- Classement entre les manches, podium, statistiques par équipe, mode correction (qui a buzzé,
+  quelle réponse) et fiches formateur filtrables et imprimables.
+- Touches formateur : 1–4 réponse annoncée (Vrai = 1, Faux = 2), O / X question ouverte,
+  R révéler, Entrée ouvrir les buzzers / question suivante, P pause.
+
+### Buzzer en salle
+
+Tout fonctionne sur **un seul appareil**, sans Internet : touches du clavier (clavier sans fil
+ou pavé USB posé entre les équipes), gros boutons à l'écran (écran tactile, tablette), ou
+formateur qui clique sur l'équipe la plus rapide. Des buzzers sur le téléphone de chaque équipe
+demanderaient un serveur : ce n'est pas prévu ici.
+
+### Modifier une question
+
+Ouvrez `buzzer/questions.js` : chaque question indique sa manche (`niveau`), son thème, son type
+(`qcm`, `vraifaux`, `ouverte`), les réponses et l'explication. Les réponses des QCM sont mélangées
+à chaque partie.
+
+### ⚠ Précision technique
+
+Les questions reprennent le contenu des outils 1 à 3 et de `shared/contenu.js`. Les points
+incertains (13 questions) sont marqués `aValider` et s'affichent avec ⚠ dans la correction et
+dans les fiches (filtre « ⚠ À valider »).

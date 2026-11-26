@@ -144,5 +144,5 @@ window.Commun = (function () {
     }).join("") + "</div>";
   }
 
-  return { melanger, echapper, stockage, Chrono, sons, initBarre, htmlRegles, htmlEntonnoir };
+  return { melanger, echapper, stockage, Chrono, sons, bip, initBarre, htmlRegles, htmlEntonnoir };
 })();

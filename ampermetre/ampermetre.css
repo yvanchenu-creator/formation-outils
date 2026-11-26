@@ -1,0 +1,127 @@
+/* Styles propres au simulateur d'ampèremètre (le reste vient de shared/style.css) */
+
+/* ---------- L'appareil ---------- */
+.appareil {
+  background: linear-gradient(160deg, #2b3242, #171c27);
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: var(--ombre-forte), inset 0 1px 0 rgba(255,255,255,.08);
+  color: #c9d2e3;
+  position: relative;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.appareil-entete {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700;
+  margin-bottom: 8px;
+}
+.appareil-entete .voyant {
+  display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  background: #3cff7a; box-shadow: 0 0 8px #3cff7a; margin-right: 6px; vertical-align: middle;
+}
+.appareil-entete .voyant.eteint { background: #444; box-shadow: none; }
+
+.lcd {
+  background: var(--c-lcd-fond);
+  border-radius: 10px;
+  padding: 10px 12px;
+  border: 2px solid #000;
+  box-shadow: inset 0 0 18px rgba(0,0,0,.8);
+  font-family: var(--police-mono);
+}
+.lcd-valeurs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.lcd-valeur { text-align: right; }
+.lcd-valeur .chiffres {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--c-lcd-texte);
+  text-shadow: 0 0 8px rgba(125,255,176,.45);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.lcd-valeur .unite { font-size: .9rem; color: var(--c-lcd-texte); opacity: .8; margin-left: 2px; }
+.lcd-valeur.courant .chiffres, .lcd-valeur.courant .unite { color: var(--c-lcd-texte-2); text-shadow: 0 0 8px rgba(255,211,107,.45); }
+.lcd-valeur .nom { font-size: .65rem; color: #6c8f7c; text-transform: uppercase; letter-spacing: .1em; }
+
+.lcd canvas {
+  display: block;
+  width: 100%;
+  height: 120px;
+  border-radius: 4px;
+}
+.lcd-pied {
+  display: flex; justify-content: space-between;
+  font-size: .7rem; color: #6c8f7c; margin-top: 4px;
+}
+.appareil-note {
+  margin-top: 8px;
+  font-size: .8rem;
+  color: #aeb8cc;
+  text-align: center;
+  font-style: italic;
+}
+.appareil-prises {
+  display: flex; justify-content: space-between; margin-top: 8px;
+  font-size: .65rem; color: #8090ad; text-transform: uppercase; letter-spacing: .08em;
+}
+.appareil-prises span::before {
+  content: ""; display: inline-block; width: 22px; height: 8px; background: #0d0f14;
+  border: 1px solid #4a5468; border-radius: 2px; margin-right: 6px; vertical-align: middle;
+}
+
+/* ---------- Fiche client ---------- */
+.bulle-client {
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-bord);
+  border-radius: var(--rayon) var(--rayon) var(--rayon) 4px;
+  padding: 12px 14px;
+  font-style: italic;
+  font-size: 1.05rem;
+  margin-bottom: 12px;
+}
+.constats { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.constats li { display: flex; gap: 8px; align-items: flex-start; }
+.constats li::before { content: "🔎"; flex: 0 0 auto; }
+
+.question-texte { font-size: 1.2rem; font-weight: 800; margin: 18px 0 10px; }
+
+.retour {
+  margin-top: 14px;
+}
+.retour .ligne-boutons { justify-content: flex-end; }
+
+/* ---------- Correction ---------- */
+.corr-reponse { display: grid; gap: 8px; margin-top: 10px; }
+.corr-reponse .choix { cursor: default; }
+.corr-reponse .pourquoi { display: block; font-size: .88rem; color: var(--c-texte-doux); margin-top: 3px; }
+.corr-etiquette { font-size: .75rem; font-weight: 800; text-transform: uppercase; margin-left: auto; padding-left: 8px; white-space: nowrap; }
+
+.recap-ligne {
+  display: flex; gap: 10px; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--c-bord);
+}
+.recap-ligne:last-child { border-bottom: 0; }
+.recap-ligne .titre { flex: 1 1 auto; }
+.recap-ligne .pts { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ---------- Pause ---------- */
+.voile {
+  position: fixed; inset: 0; background: rgba(12, 18, 32, .7);
+  display: grid; place-items: center; z-index: 50; padding: 16px;
+}
+.voile .carte { max-width: 420px; width: 100%; }
+
+@media (max-width: 520px) {
+  .lcd-valeur .chiffres { font-size: 1.35rem; }
+  .lcd canvas { height: 95px; }
+  .question-texte { font-size: 1.05rem; }
+}
+html.projection .lcd-valeur .chiffres { font-size: 2.3rem; }
+html.projection .lcd canvas { height: 150px; }

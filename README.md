@@ -12,7 +12,7 @@ Aucune installation, aucune connexion Internet nécessaire : ouvrez `index.html`
 | Démontage dans l'ordre | `demontage/` | ✅ Disponible |
 | Bonne ou mauvaise soudure | `soudure/` | ✅ Disponible |
 | Quiz buzzer en équipes | `buzzer/` | ✅ Disponible |
-| Escape game de fin de formation | — | à venir |
+| Escape game de fin de formation | `escape/` | ✅ Disponible |
 | Carte des vis par modèle | — | à venir |
 
 ## Organisation
@@ -35,6 +35,9 @@ soudure/
 buzzer/
   questions.js        ➜ LES QUESTIONS DU QUIZ : seul fichier à modifier pour le contenu
   index.html, app.js, buzzer.css
+escape/
+  missions.js         ➜ LES MISSIONS ET LES SALLES : seul fichier à modifier pour le contenu
+  index.html, app.js, escape.css (réutilise l'ampèremètre de ampermetre/)
 ```
 
 ## Simulateur ampèremètre USB
@@ -138,3 +141,37 @@ Ouvrez `buzzer/questions.js` : chaque question indique sa manche (`niveau`), son
 Les questions reprennent le contenu des outils 1 à 3 et de `shared/contenu.js`. Les points
 incertains (13 questions) sont marqués `aValider` et s'affichent avec ⚠ dans la correction et
 dans les fiches (filtre « ⚠ À valider »).
+
+## Escape game de fin de formation
+
+- 3 missions, un téléphone client chacune : **iPhone XR qui ne charge plus** (standard, 60 min),
+  **iPhone 8 écran cassé** (découverte, 45 min), **iPhone 11 batterie gonflée** (expert, 60 min).
+- 8 salles par mission : le comptoir, l'identification du modèle, le banc de diagnostic
+  (enquête en entonnoir), le magasin de pièces, le devis (leviers de vente), l'atelier
+  (4 règles de sécurité), la restitution, puis le cadenas final.
+- Chaque salle réussie donne un chiffre ; le cadenas s'ouvre avec ces chiffres, dans l'ordre des
+  symboles gravés sur la porte.
+- Chrono global (durée de la mission, 30 à 90 min, ou sans chrono). Erreur : −30 s et −20 pts.
+  Indice (3 par salle, avec confirmation) : −1 min et −15 pts. Bonus de 10 pts par minute restante.
+  Temps écoulé : on peut finir, sans bonus. Pause (P).
+- Banc de diagnostic : l'équipe lance les tests qu'elle veut (résultats, mesure à l'ampèremètre
+  animée). Sauter une étape de l'entonnoir ou lancer un test interdit (micro-soudure trop tôt,
+  mise en charge d'une batterie gonflée) compte comme une erreur.
+- Dossier de réparation qui se remplit au fil des salles, mode correction (erreurs de l'équipe,
+  solution, sécurité, levier de vente) et fiches formateur imprimables avec le code du cadenas.
+- Plusieurs équipes en parallèle : chacune sur son téléphone ou ordinateur (nom d'équipe), ou toute
+  la salle ensemble sur le vidéoprojecteur.
+- Clavier : 1–9 choisir, Entrée valider / salle suivante, I indice, P pause.
+
+### Modifier une mission
+
+Ouvrez `escape/missions.js` : le format de chaque type de salle (`qcm`, `multi`, `ordre`,
+`associer`, `enquete`, `cadenas`) est décrit en tête du fichier. Les salles s'enchaînent dans
+l'ordre du tableau, le chiffre de chaque salle se change avec `chiffre`, l'ordre du code avec
+`ordre` dans la salle cadenas. Les points et pénalités sont dans `ESCAPE_REGLAGES`.
+
+### ⚠ Précision technique
+
+Les **prix** (89 €, 119 €, 189 €) sont des exemples à remplacer par votre grille. Les numéros de
+modèle Apple, l'éligibilité à l'express 30 min, les valeurs de courant et quelques libellés iOS sont
+marqués `aValider` et s'affichent avec ⚠ dans la correction et les fiches.

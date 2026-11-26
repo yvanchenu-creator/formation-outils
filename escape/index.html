@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escape game de fin de formation</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="../ampermetre/ampermetre.css">
+  <link rel="stylesheet" href="escape.css">
+</head>
+<body>
+
+  <header class="barre-haut">
+    <div class="conteneur">
+      <div class="titre-outil"><a href="../index.html" title="Retour aux outils">🗝️ Escape game de fin de formation</a></div>
+      <div class="actions">
+        <button class="btn-icone" id="btn-son" type="button" aria-pressed="false">🔊</button>
+        <button class="btn-icone" id="btn-projection" type="button" aria-pressed="false" title="Mode projection (textes plus grands)">🖥️</button>
+        <button class="btn-icone" id="btn-plein-ecran" type="button" title="Plein écran">⛶</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="conteneur">
+
+    <!-- ================= ACCUEIL ================= -->
+    <section id="ecran-accueil">
+      <div class="carte intro-escape">
+        <h1>🗝️ Le téléphone mystère</h1>
+        <p>Un client vient de déposer son téléphone en panne. Votre équipe a <b>une heure</b> pour l'identifier, trouver la panne avec la méthode en entonnoir, choisir les pièces, conclure la vente et le réparer en sécurité.</p>
+        <p class="doux">Chaque salle réussie donne un chiffre. À la fin, un cadenas : sans le bon code, le téléphone reste enfermé.</p>
+      </div>
+
+      <div class="carte espace-haut">
+        <div class="carte-titre">1. Choisissez la mission</div>
+        <div class="liste-niveaux" id="liste-missions"></div>
+      </div>
+
+      <div class="grille-2 espace-haut">
+        <div class="carte">
+          <div class="carte-titre">2. Votre équipe</div>
+          <label class="champ">Nom de l'équipe
+            <input type="text" id="opt-equipe" maxlength="30" placeholder="Ex. Les Tournevis" autocomplete="off">
+          </label>
+          <label class="champ">Durée
+            <select id="opt-duree">
+              <option value="mission" selected>Durée prévue par la mission</option>
+              <option value="30">30 min</option>
+              <option value="45">45 min</option>
+              <option value="60">60 min</option>
+              <option value="75">75 min</option>
+              <option value="90">90 min</option>
+              <option value="0">Sans chrono</option>
+            </select>
+          </label>
+        </div>
+        <div class="carte">
+          <div class="carte-titre">Les règles du jeu</div>
+          <ul class="liste-aide" id="regles-jeu"></ul>
+        </div>
+      </div>
+
+      <div class="ligne-boutons">
+        <button class="btn btn-primaire btn-grand" id="btn-commencer" type="button" disabled>🗝️ Entrer dans la boutique</button>
+      </div>
+
+      <div class="carte espace-haut">
+        <div class="carte-titre">Formateur</div>
+        <p class="petit doux">Plusieurs équipes peuvent jouer en même temps, chacune sur son téléphone ou son ordinateur ; ou toute la salle ensemble sur le vidéoprojecteur. Les fiches donnent la solution de chaque salle, les indices et le code du cadenas. ⚠ = point à valider. Les missions se modifient dans <code>escape/missions.js</code>.</p>
+        <div class="ligne-boutons" style="justify-content:flex-start">
+          <button class="btn" id="btn-fiches" type="button">📋 Fiches formateur (solutions)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BRIEFING ================= -->
+    <section id="ecran-briefing" class="cache">
+      <div class="carte pop">
+        <div class="carte-titre" id="brief-sur-titre">Mission</div>
+        <h1 id="brief-titre"></h1>
+        <p id="brief-arrivee"></p>
+        <div class="bulle-client" id="brief-phrase"></div>
+        <div class="brief-infos" id="brief-infos"></div>
+        <div class="ligne-boutons">
+          <button class="btn btn-primaire btn-grand" id="btn-go" type="button">⏱ Lancer le chrono</button>
+          <button class="btn btn-grand" id="btn-brief-retour" type="button">← Retour</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= JEU ================= -->
+    <section id="ecran-jeu" class="cache">
+      <div class="hud">
+        <div class="hud-bloc hud-chrono" id="hud-bloc-chrono"><div class="etiquette" id="hud-chrono-etiquette">Temps restant</div><div class="valeur" id="hud-chrono">60:00</div></div>
+        <div class="hud-bloc"><div class="etiquette">Salle</div><div class="valeur" id="hud-salle">1/8</div></div>
+        <div class="hud-bloc"><div class="etiquette">Score</div><div class="valeur" id="hud-score">0</div></div>
+        <button class="btn" id="btn-pause" type="button" title="Pause (touche P)">⏸<span class="txt"> Pause</span></button>
+      </div>
+      <div class="chrono-barre" id="chrono-barre"><div></div></div>
+
+      <div class="bandeau-code" id="bandeau-code" aria-label="Chiffres gagnés"></div>
+
+      <div class="disposition-jeu">
+        <div id="zone-salle"></div>
+        <aside class="carte dossier" id="dossier">
+          <div class="carte-titre">📁 Dossier de réparation</div>
+          <div id="dossier-contenu"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= FIN ================= -->
+    <section id="ecran-fin" class="cache">
+      <div class="carte centre pop">
+        <div class="carte-titre" id="fin-sur-titre">Mission accomplie</div>
+        <h1 id="fin-titre">🔓 Le cadenas s'ouvre !</h1>
+        <div class="etoiles" id="fin-etoiles"></div>
+        <div class="score-final" id="fin-score">0</div>
+        <p class="doux" id="fin-detail"></p>
+        <p id="fin-grade" class="fin-grade"></p>
+        <div class="ligne-boutons">
+          <button class="btn btn-primaire btn-grand" id="btn-correction" type="button">✅ Mode correction</button>
+          <button class="btn btn-secondaire btn-grand" id="btn-rejouer" type="button">↻ Rejouer</button>
+          <button class="btn btn-grand" id="btn-accueil" type="button">Autre mission</button>
+        </div>
+      </div>
+      <div class="carte espace-haut">
+        <div class="carte-titre">Salle par salle</div>
+        <div id="fin-recap"></div>
+      </div>
+    </section>
+
+    <!-- ================= CORRECTION ================= -->
+    <section id="ecran-correction" class="cache">
+      <div class="hud">
+        <div class="hud-bloc"><div class="etiquette">Correction</div><div class="valeur" id="corr-position">1/8</div></div>
+        <button class="btn" id="corr-prec" type="button">← Précédent</button>
+        <button class="btn btn-secondaire" id="corr-suiv" type="button">Suivant →</button>
+        <button class="btn" id="corr-quitter" type="button">Terminer</button>
+      </div>
+      <div id="zone-correction"></div>
+    </section>
+
+    <!-- ================= FICHES FORMATEUR ================= -->
+    <section id="ecran-fiches" class="cache">
+      <div class="carte">
+        <h1>Fiches formateur</h1>
+        <p class="doux petit">Solutions de chaque salle, indices et code du cadenas. ⚠ = point à valider par le formateur avant la séance.</p>
+        <div class="filtres" id="fiches-filtres"></div>
+        <div class="ligne-boutons" style="justify-content:flex-start">
+          <button class="btn" id="fiches-imprimer" type="button">🖨️ Imprimer</button>
+          <button class="btn btn-secondaire" id="fiches-retour" type="button">← Retour</button>
+        </div>
+      </div>
+      <div id="fiches-liste"></div>
+    </section>
+
+  </main>
+
+  <!-- Pause -->
+  <div id="voile-pause" class="voile cache" role="dialog" aria-modal="true" aria-label="Pause">
+    <div class="carte centre">
+      <h2>⏸ Pause</h2>
+      <p class="doux">Le chrono est arrêté.</p>
+      <button class="btn btn-primaire btn-grand" id="btn-reprendre" type="button">Reprendre</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast cache" role="status" aria-live="polite"></div>
+
+  <script src="../shared/contenu.js"></script>
+  <script src="../shared/commun.js"></script>
+  <script src="../ampermetre/amperemetre-appareil.js"></script>
+  <script src="missions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

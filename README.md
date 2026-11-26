@@ -9,7 +9,7 @@ Aucune installation, aucune connexion Internet nécessaire : ouvrez `index.html`
 | Outil | Dossier | État |
 |---|---|---|
 | Simulateur ampèremètre USB | `ampermetre/` | ✅ Disponible |
-| Démontage dans l'ordre | — | à venir |
+| Démontage dans l'ordre | `demontage/` | ✅ Disponible |
 | Bonne ou mauvaise soudure | — | à venir |
 | Quiz buzzer en équipes | — | à venir |
 | Escape game de fin de formation | — | à venir |
@@ -25,6 +25,9 @@ shared/commun.js      chrono, sons, plein écran, mode projection
 ampermetre/
   scenarios.js        ➜ LES QUESTIONS : seul fichier à modifier pour le contenu
   index.html, app.js, amperemetre-appareil.js, ampermetre.css
+demontage/
+  sequences.js        ➜ LES SÉQUENCES : seul fichier à modifier pour le contenu
+  index.html, app.js, demontage.css
 ```
 
 ## Simulateur ampèremètre USB
@@ -47,3 +50,25 @@ points `[seconde, ampères]` ; l'appareil relie les points.
 Les valeurs de courant sont **indicatives** : elles dépendent du modèle, de la batterie,
 du chargeur et de l'ampèremètre. Chaque point incertain est marqué `aValider` dans
 `scenarios.js` et s'affiche avec ⚠ dans les fiches formateur. Remplacez-les par vos relevés d'atelier.
+
+## Démontage dans l'ordre
+
+- 3 niveaux (Débutant, Confirmé, Expert) + parcours complet, 9 séquences
+  (iPhone 8, iPhone 11, Samsung Galaxy S, Samsung Galaxy A).
+- Glisser-déposer à la souris ou au doigt (poignée ⠿), ou flèches ▲ ▼.
+- Les 4 règles de sécurité font partie de chaque séquence (badge 🛡️ en correction).
+- Niveau Expert : des **intrus** (mauvaises pratiques) à écarter avec ✖.
+- Points au prorata des étapes bien placées ; séquence parfaite = bonus de rapidité + combo.
+- Mode correction (votre ordre / bon ordre, explications, sécurité, levier de vente)
+  et « Voir toutes les fiches » pour le formateur.
+
+### Modifier une séquence
+
+Ouvrez `demontage/sequences.js` : les étapes s'écrivent **dans le bon ordre**, le jeu les
+mélange. `interchangeableAvecPrecedente: true` accepte deux étapes dans un sens ou dans
+l'autre (ex. éteindre / retirer la SIM). `regle: 1..4` relie l'étape à une règle de sécurité.
+
+### ⚠ Précision technique
+
+L'ordre exact dépend du modèle précis. Les séquences restent au niveau des grandes étapes,
+et tout point incertain est marqué `aValider` (affiché avec ⚠ dans les fiches formateur).

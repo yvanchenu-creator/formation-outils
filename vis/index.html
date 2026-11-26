@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carte des vis par modèle</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="vis.css">
+</head>
+<body>
+
+  <header class="barre-haut">
+    <div class="conteneur">
+      <div class="titre-outil"><a href="../index.html" title="Retour aux outils">🔩 Carte des vis par modèle</a></div>
+      <div class="actions">
+        <button class="btn-icone" id="btn-son" type="button" aria-pressed="false">🔊</button>
+        <button class="btn-icone" id="btn-projection" type="button" aria-pressed="false" title="Mode projection (textes plus grands)">🖥️</button>
+        <button class="btn-icone" id="btn-plein-ecran" type="button" title="Plein écran">⛶</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="conteneur">
+
+    <!-- ================= ÉCRAN D'ACCUEIL ================= -->
+    <section id="ecran-accueil">
+      <div class="carte">
+        <h1>Où va chaque vis ?</h1>
+        <p class="doux">Une vis longue remise dans un trou prévu pour une vis courte peut traverser et abîmer ce qu'il y a dessous. Consultez la carte de chaque modèle à l'atelier, puis entraînez-vous à remettre chaque vis à sa place.</p>
+
+        <label class="champ-modele">
+          <span class="carte-titre">Modèle</span>
+          <select id="choix-modele"></select>
+        </label>
+        <div id="accueil-alerte-modele"></div>
+
+        <div class="liste-niveaux espace-haut">
+          <button class="niveau-carte carte-memo" type="button" id="btn-memo">
+            <span class="nom">🗺️ Mémo d'atelier</span>
+            <span class="desc">La carte du modèle : chaque vis, sa longueur, son empreinte et ce qu'il y a dessous.</span>
+          </button>
+        </div>
+
+        <div class="carte-titre espace-haut">S'entraîner</div>
+        <div class="liste-niveaux" id="liste-niveaux"></div>
+
+        <div class="ligne-boutons" style="justify-content:flex-start">
+          <label class="interrupteur"><input type="checkbox" id="opt-chrono" checked> Chrono activé</label>
+        </div>
+      </div>
+
+      <div class="grille-2 espace-haut">
+        <div class="carte">
+          <div class="carte-titre">Les 4 règles de sécurité</div>
+          <div id="accueil-regles"></div>
+        </div>
+        <div class="carte">
+          <div class="carte-titre">Formateur</div>
+          <p class="petit doux">Relevez un modèle à partir de vos photos : cliquez sur chaque vis et remplissez sa fiche. Les données restent sur cet appareil jusqu'à ce que vous téléchargiez le fichier.</p>
+          <div class="ligne-boutons" style="justify-content:flex-start">
+            <button class="btn btn-secondaire" id="btn-editeur" type="button">✏️ Relever un modèle</button>
+            <button class="btn" id="btn-fiches" type="button">📋 Fiches à imprimer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MÉMO D'ATELIER ================= -->
+    <section id="ecran-memo" class="cache">
+      <div class="entete-ecran">
+        <button class="btn" type="button" data-retour>← Accueil</button>
+        <h2 id="memo-titre"></h2>
+      </div>
+      <div id="memo-alerte"></div>
+      <div class="onglets" id="memo-onglets" role="tablist"></div>
+      <div class="memo-grille">
+        <div class="carte carte-plan"><div id="memo-plan"></div></div>
+        <div>
+          <div class="carte" id="memo-fiche"></div>
+          <div class="carte">
+            <div class="carte-titre">Les vis de cette vue</div>
+            <div id="memo-legende"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ÉCRAN DE JEU ================= -->
+    <section id="ecran-jeu" class="cache">
+      <div class="hud">
+        <div class="hud-bloc"><div class="etiquette">Question</div><div class="valeur" id="hud-question">1/8</div></div>
+        <div class="hud-bloc"><div class="etiquette">Score</div><div class="valeur" id="hud-score">0</div></div>
+        <div class="hud-bloc combo"><div class="etiquette">Combo</div><div class="valeur" id="hud-combo">×0</div></div>
+        <div class="hud-bloc" id="hud-bloc-chrono"><div class="etiquette">Chrono</div><div class="valeur" id="hud-chrono">30</div></div>
+        <button class="btn" id="btn-pause" type="button" title="Pause (touche P)">⏸<span class="txt"> Pause</span></button>
+      </div>
+      <div class="chrono-barre" id="chrono-barre"><div></div></div>
+      <div id="jeu-alerte"></div>
+      <div id="zone-question"></div>
+    </section>
+
+    <!-- ================= ÉCRAN DE FIN ================= -->
+    <section id="ecran-fin" class="cache">
+      <div class="carte centre pop">
+        <div class="etoiles" id="fin-etoiles"></div>
+        <h1 id="fin-titre">Bravo !</h1>
+        <div class="score-final" id="fin-score">0</div>
+        <p class="doux" id="fin-detail"></p>
+        <p id="fin-degats" class="badge badge-ko cache"></p>
+        <p id="fin-record" class="badge badge-accent cache">🏆 Nouveau record pour ce niveau !</p>
+        <div class="ligne-boutons">
+          <button class="btn btn-primaire btn-grand" id="btn-correction" type="button">✅ Mode correction</button>
+          <button class="btn btn-secondaire btn-grand" id="btn-rejouer" type="button">↻ Rejouer</button>
+          <button class="btn btn-grand" type="button" data-retour>Changer de niveau</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MODE CORRECTION ================= -->
+    <section id="ecran-correction" class="cache">
+      <div class="hud">
+        <div class="hud-bloc"><div class="etiquette">Correction</div><div class="valeur" id="corr-position">1/8</div></div>
+        <button class="btn" id="corr-prec" type="button">← Précédent</button>
+        <button class="btn btn-secondaire" id="corr-suiv" type="button">Suivant →</button>
+        <button class="btn" id="corr-quitter" type="button">Terminer</button>
+      </div>
+      <div id="zone-correction"></div>
+    </section>
+
+    <!-- ================= ÉDITEUR (RELEVÉ D'UN MODÈLE) ================= -->
+    <section id="ecran-editeur" class="cache">
+      <div class="entete-ecran">
+        <button class="btn" type="button" data-retour>← Accueil</button>
+        <h2>✏️ Relever un modèle</h2>
+      </div>
+
+      <div class="carte">
+        <div class="ed-ligne">
+          <label class="ed-champ">Brouillon
+            <select id="ed-brouillon"></select>
+          </label>
+          <button class="btn" id="ed-nouveau" type="button">➕ Nouveau modèle</button>
+          <label class="ed-champ">Ou partir d'un modèle existant
+            <select id="ed-copier-modele"></select>
+          </label>
+          <button class="btn btn-ko" id="ed-supprimer-modele" type="button">🗑 Supprimer ce brouillon</button>
+        </div>
+        <div id="ed-corps">
+          <div class="ed-ligne">
+            <label class="ed-champ large">Nom du modèle <input type="text" id="ed-nom" placeholder="ex. iPhone 11"></label>
+            <label class="ed-champ large">Source des données <input type="text" id="ed-source" placeholder="ex. Relevé atelier au pied à coulisse, 26/11/2026"></label>
+          </div>
+        </div>
+      </div>
+
+      <div id="ed-zone" class="cache">
+        <div class="onglets" id="ed-onglets" role="tablist"></div>
+        <div class="carte">
+          <div class="ed-ligne">
+            <label class="ed-champ large">Nom de la vue <input type="text" id="ed-vue-nom" placeholder="ex. Plaque des connecteurs écran"></label>
+            <label class="btn" for="ed-photo">📷 Charger la photo</label>
+            <input type="file" id="ed-photo" accept="image/*" class="cache">
+            <button class="btn btn-ko" id="ed-supprimer-vue" type="button">🗑 Supprimer la vue</button>
+          </div>
+          <p class="petit doux" id="ed-aide">Cliquez sur la photo à l'endroit de chaque vis pour l'ajouter. Cliquez sur une pastille pour modifier sa fiche.</p>
+        </div>
+        <div class="memo-grille">
+          <div class="carte carte-plan"><div id="ed-plan"></div></div>
+          <div class="carte" id="ed-fiche"></div>
+        </div>
+      </div>
+
+      <div class="carte" id="ed-export">
+        <div class="carte-titre">Enregistrer dans l'outil</div>
+        <p class="petit doux">Le brouillon est gardé sur cet appareil et apparaît déjà dans la liste des modèles (mémo et jeu). Pour qu'il soit dans l'outil partout, téléchargez <b>modeles.js</b> et remplacez le fichier du dossier <code>vis/</code> (ou envoyez-le pour qu'il soit ajouté). Les photos sont intégrées dans le fichier.</p>
+        <div class="ligne-boutons" style="justify-content:flex-start">
+          <button class="btn btn-primaire" id="ed-telecharger" type="button">⬇ Télécharger modeles.js</button>
+          <button class="btn" id="ed-voir-code" type="button">&lt;/&gt; Voir le code du fichier</button>
+        </div>
+        <textarea id="ed-code" class="cache" rows="12" readonly></textarea>
+        <p class="petit" id="ed-message" role="status"></p>
+      </div>
+    </section>
+
+    <!-- ================= FICHES À IMPRIMER ================= -->
+    <section id="ecran-fiches" class="cache">
+      <div class="entete-ecran sans-impression">
+        <button class="btn" type="button" data-retour>← Accueil</button>
+        <h2>📋 Fiches des modèles</h2>
+        <button class="btn btn-secondaire" type="button" onclick="window.print()">🖨 Imprimer</button>
+      </div>
+      <div id="zone-fiches"></div>
+    </section>
+
+  </main>
+
+  <!-- Pause -->
+  <div id="voile-pause" class="voile cache" role="dialog" aria-modal="true" aria-label="Pause">
+    <div class="carte centre">
+      <h2>⏸ Pause</h2>
+      <p class="doux">Le temps de discuter en groupe. Le chrono est arrêté.</p>
+      <button class="btn btn-primaire btn-grand" id="btn-reprendre" type="button">Reprendre</button>
+    </div>
+  </div>
+
+  <script src="../shared/contenu.js"></script>
+  <script src="../shared/commun.js"></script>
+  <script src="modeles.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

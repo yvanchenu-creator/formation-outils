@@ -13,7 +13,7 @@ Aucune installation, aucune connexion Internet nécessaire : ouvrez `index.html`
 | Bonne ou mauvaise soudure | `soudure/` | ✅ Disponible |
 | Quiz buzzer en équipes | `buzzer/` | ✅ Disponible |
 | Escape game de fin de formation | — | à venir |
-| Carte des vis par modèle | — | à venir |
+| Carte des vis par modèle | `vis/` | ✅ Disponible (exemple fictif, en attente des relevés) |
 
 ## Organisation
 
@@ -35,6 +35,9 @@ soudure/
 buzzer/
   questions.js        ➜ LES QUESTIONS DU QUIZ : seul fichier à modifier pour le contenu
   index.html, app.js, buzzer.css
+vis/
+  modeles.js          ➜ LES MODÈLES, PHOTOS ET VIS : seul fichier à modifier pour le contenu
+  index.html, app.js, vis.css
 ```
 
 ## Simulateur ampèremètre USB
@@ -138,3 +141,27 @@ Ouvrez `buzzer/questions.js` : chaque question indique sa manche (`niveau`), son
 Les questions reprennent le contenu des outils 1 à 3 et de `shared/contenu.js`. Les points
 incertains (13 questions) sont marqués `aValider` et s'affichent avec ⚠ dans la correction et
 dans les fiches (filtre « ⚠ À valider »).
+
+## Carte des vis par modèle
+
+- **🗺️ Mémo d'atelier** : choisir le modèle, puis la vue (plaque, bas du téléphone…). Chaque vis
+  est une pastille numérotée sur la photo ; même couleur = vis identiques et interchangeables.
+  Toucher une vis affiche sa fiche : longueur, empreinte, tête, ce qu'il y a dessous, conseil.
+  La vis la plus longue de chaque vue porte un **!** rouge (alerte « vis longue »).
+- **Entraînement** en 3 niveaux + parcours complet :
+  1. *Où va cette vis ?* : une vis est montrée, toucher un trou où elle va.
+  2. *Quelle vis va ici ?* : un trou clignote, choisir la bonne vis parmi 4 (touches 1–4).
+  3. *Remontage complet* : remettre toutes les vis d'une vue depuis le bac.
+  Une vis trop longue mise dans un trou plus court compte comme **💥 dégât**. Chrono, combo,
+  record par modèle, pause (P), mode correction.
+- **✏️ Relever un modèle** (formateur) : charger une photo par vue, cliquer sur chaque vis et
+  remplir sa fiche (la vis suivante reprend la longueur et l'empreinte de la précédente). Le
+  brouillon est gardé sur l'appareil et utilisable tout de suite. « Télécharger modeles.js »
+  produit le fichier complet, photos intégrées, à mettre à la place de `vis/modeles.js`.
+- **📋 Fiches à imprimer** : la carte et le tableau des vis de chaque modèle.
+
+### ⚠ Précision technique
+
+Le seul modèle livré est un **exemple fictif** (bandeau rayé sur chaque écran) : il ne sert qu'à
+montrer l'outil. Les vrais modèles doivent venir de relevés d'atelier (photos + longueurs au pied
+à coulisse). Une longueur non mesurée peut rester vide : elle s'affiche « longueur ? ».

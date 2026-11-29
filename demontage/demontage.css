@@ -2,99 +2,121 @@
 
 .entete-seq { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
 .badge-modele { background: var(--c-primaire); color: #fff; }
-.badge-regle { background: #fff1f0; color: var(--c-ko); border: 1px solid #f6c9c6; font-size: .72rem; vertical-align: middle; }
+.badge-regle { background: #fff1f0; color: var(--c-ko); border: 1px solid #f6c9c6; font-size: .72rem; vertical-align: middle; white-space: nowrap; }
 
-/* ---------- Liste des étapes à ordonner ---------- */
-.liste-etapes { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
-.etape-carte {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+/* ---------- Plateau : démontage (gauche) + cartes à toucher (droite) ---------- */
+.plateau {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 16px;
+  align-items: start;
+}
+.colonne-demontage {
   background: var(--c-surface);
-  border: 2px solid var(--c-bord);
+  border: 1px solid var(--c-bord);
+  border-radius: var(--rayon);
+  padding: 14px;
+  position: sticky;
+  top: 76px;
+}
+.compteur { float: right; color: var(--c-primaire); font-size: .9rem; }
+
+.progression { height: 8px; border-radius: 999px; background: var(--c-bord); overflow: hidden; margin-bottom: 10px; }
+.progression > div { height: 100%; background: var(--c-ok); transition: width .3s ease-out; }
+
+.pistes { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.piste {
+  display: flex; gap: 8px; align-items: center;
   border-radius: var(--rayon-petit);
-  padding: 8px 8px 8px 4px;
-  box-shadow: var(--ombre);
-  position: relative;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: pan-y;
-  transition: border-color .15s, background .15s, box-shadow .15s;
+  padding: 6px 8px;
+  font-size: .9rem;
+  min-height: 38px;
 }
-@media (hover: hover) and (pointer: fine) {
-  #liste-etapes .etape-carte:not(.verrou) { cursor: grab; }
-  #liste-etapes .etape-carte:not(.verrou):hover { border-color: var(--c-primaire-clair); }
+.piste .num {
+  flex: 0 0 auto; width: 1.7em; height: 1.7em; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800; font-size: .8rem;
+  background: var(--c-bord); color: var(--c-texte-doux);
 }
-.etape-carte .poignee {
+.piste .texte { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+.piste.remplie { background: var(--c-ok-fond); }
+.piste.remplie .num { background: var(--c-ok); color: #fff; }
+.piste.revelee { background: var(--c-surface-2); color: var(--c-texte-doux); }
+.piste.revelee .num { background: var(--c-texte-doux); }
+.piste.derniere { animation: arrivee .35s ease-out; }
+.piste.prochaine { border: 2px dashed var(--c-accent); background: #fff8ef; }
+.piste.prochaine .num { background: var(--c-accent); color: #1a1200; }
+.piste.prochaine .texte { color: var(--c-accent-fonce); font-weight: 800; font-size: 1.1rem; }
+.piste.vide { border: 1px dashed var(--c-bord); min-height: 30px; }
+@keyframes arrivee { 0% { transform: translateX(30px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* ---------- Cartes à toucher ---------- */
+.question-suivante { font-size: 1.25rem; font-weight: 800; margin-bottom: 8px; }
+.message-jeu {
+  min-height: 0;
+  border-radius: var(--rayon-petit);
+  font-size: .95rem;
+  margin-bottom: 0;
+  padding: 0 12px;
+  max-height: 0;
+  overflow: hidden;
+}
+.message-jeu.visible { animation: pop .25s ease-out; max-height: 12em; padding: 8px 12px; margin-bottom: 10px; }
+.message-jeu.ok { background: var(--c-ok-fond); color: #145c34; }
+.message-jeu.ko { background: var(--c-ko-fond); color: #8d1f19; }
+
+.reserve { display: grid; gap: 10px; }
+.carte-choix {
+  appearance: none;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+  display: flex; gap: 12px; align-items: center;
+  background: var(--c-surface);
+  color: var(--c-texte);
+  border: 2px solid var(--c-bord);
+  border-bottom-width: 4px;
+  border-radius: var(--rayon);
+  padding: 12px 14px;
+  cursor: pointer;
+  min-height: 56px;
+  transition: border-color .15s, background .15s, transform .08s;
+  -webkit-tap-highlight-color: transparent;
+}
+.carte-choix .lettre {
   flex: 0 0 auto;
-  width: 40px; min-height: 44px;
-  display: grid; place-items: center;
-  font-size: 1.5rem; line-height: 1;
-  color: var(--c-texte-doux);
-  cursor: grab;
-  touch-action: none;           /* le doigt sur la poignée déplace la carte au lieu de faire défiler */
-  border-radius: 6px;
-}
-.etape-carte .poignee:active { background: var(--c-surface-2); }
-.etape-carte .num {
-  flex: 0 0 auto;
-  width: 1.9em; height: 1.9em; border-radius: 50%;
+  width: 2em; height: 2em; border-radius: 8px;
   background: var(--c-primaire); color: #fff;
   display: grid; place-items: center;
-  font-weight: 800; font-size: .9rem;
-  font-variant-numeric: tabular-nums;
+  font-weight: 900;
 }
-.etape-carte.verrou { padding-left: 10px; }
-.etape-carte .texte { flex: 1 1 auto; min-width: 0; font-weight: 600; }
-.etape-carte .ctrl { flex: 0 0 auto; display: flex; gap: 4px; }
+.carte-choix .texte { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+@media (hover: hover) { .carte-choix:hover:not([disabled]) { border-color: var(--c-primaire-clair); background: var(--c-surface-2); } }
+.carte-choix:active:not([disabled]) { transform: translateY(2px); border-bottom-width: 2px; }
+.carte-choix:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+.carte-choix[disabled] { cursor: default; }
+.carte-choix.faux { border-color: var(--c-ko); background: var(--c-ko-fond); }
+
+/* Indice : la bonne carte clignote */
+.carte-choix.indice { border-color: var(--c-accent); animation: indice 1s ease-in-out infinite; }
+.carte-choix.indice .lettre { background: var(--c-accent); color: #1a1200; }
+@keyframes indice { 0%, 100% { box-shadow: 0 0 0 0 rgba(242, 140, 24, .55); } 50% { box-shadow: 0 0 0 8px rgba(242, 140, 24, 0); } }
+
+/* Intrus */
+.carte-choix.intrus-touche { background: var(--c-ko-fond); border-color: var(--c-ko); opacity: .8; }
+.carte-choix.intrus-touche .texte { text-decoration: line-through; text-decoration-color: rgba(208, 52, 44, .6); }
+.carte-choix.intrus-touche .lettre { background: var(--c-ko); }
+.carte-choix.intrus-ecarte { background: var(--c-ok-fond); border-color: var(--c-ok); }
+.carte-choix.intrus-ecarte .lettre { background: var(--c-ok); }
 .note-carte { display: block; font-size: .8rem; font-weight: 800; color: var(--c-ko); margin-top: 2px; }
+.note-carte.ok { color: var(--c-ok); }
 
-.btn-mini {
-  appearance: none;
-  width: 40px; height: 40px;
-  border-radius: 8px;
-  border: 1px solid var(--c-bord);
-  background: var(--c-surface-2);
-  color: var(--c-texte);
-  font: inherit; font-size: .95rem; font-weight: 800;
-  cursor: pointer;
-  display: grid; place-items: center;
-  padding: 0;
-}
-.btn-mini:hover { background: #e9eef8; }
-.btn-mini:active { transform: scale(.94); }
-.btn-mini:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 1px; }
-.btn-ecarter { color: var(--c-ko); }
-.btn-ecarter:hover { background: var(--c-ko-fond); }
+/* Bilan de fin de séquence */
+.bilan-sequence .etoiles { font-size: 2.2rem; }
+.etoiles.petites { font-size: 1.4rem; }
+.mini-etoiles { font-size: .85rem; white-space: nowrap; }
+.mini-etoiles .eteinte { filter: grayscale(1); opacity: .3; }
 
-/* Pendant le glisser */
-.etape-carte.en-glisse {
-  z-index: 5;
-  border-color: var(--c-accent);
-  box-shadow: var(--ombre-forte);
-  background: #fffaf2;
-  cursor: grabbing;
-  transition: none;
-}
-.etape-carte.pose { transition: transform .15s ease-out; }
-body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; }
-@keyframes flash-deplacee { from { background: #fff4e6; } to { background: var(--c-surface); } }
-.etape-carte.deplacee { animation: flash-deplacee .4s ease-out; }
-
-/* Cartes écartées (intrus) */
-.liste-etapes.ecartes .etape-carte { background: var(--c-surface-2); border-style: dashed; box-shadow: none; padding-left: 10px; }
-.liste-etapes.ecartes .etape-carte .texte { text-decoration: line-through; text-decoration-color: rgba(208, 52, 44, .5); color: var(--c-texte-doux); }
-.liste-etapes.ecartes .etape-carte .num { background: var(--c-ko); }
-
-/* Résultat */
-.etape-carte.bonne { border-color: var(--c-ok); background: var(--c-ok-fond); }
-.etape-carte.bonne .num { background: var(--c-ok); }
-.etape-carte.mauvaise { border-color: var(--c-ko); background: var(--c-ko-fond); }
-.etape-carte.mauvaise .num { background: var(--c-ko); }
-.liste-etapes.ecartes .etape-carte.bonne { background: var(--c-ok-fond); border-color: var(--c-ok); }
-.liste-etapes.ecartes .etape-carte.mauvaise { background: var(--c-ko-fond); border-color: var(--c-ko); }
-
-/* ---------- Bon ordre ---------- */
+/* ---------- Bon ordre (correction et fiches) ---------- */
 .bon-ordre { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .bon-ordre-ligne { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--c-bord); }
 .bon-ordre-ligne:last-child { border-bottom: 0; }
@@ -110,6 +132,7 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; }
 .liste-intrus { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .liste-intrus li { background: var(--c-ko-fond); border-radius: var(--rayon-petit); padding: 8px 12px; color: var(--c-ko); }
 .liste-intrus .pourquoi { color: var(--c-texte); }
+.liste-erreurs { padding-left: 0; list-style: none; display: grid; gap: 6px; margin: 8px 0 0; font-size: .92rem; }
 
 /* ---------- Accueil : leviers de vente ---------- */
 .leviers { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
@@ -120,19 +143,26 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; }
 .leviers li::before { content: "💬 "; }
 
 /* ---------- Récapitulatif & pause (mêmes motifs que l'ampèremètre) ---------- */
-.retour { margin-top: 14px; }
 .recap-ligne { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--c-bord); }
 .recap-ligne:last-child { border-bottom: 0; }
-.recap-ligne .titre { flex: 1 1 auto; }
+.recap-ligne .titre { flex: 1 1 auto; min-width: 0; }
 .recap-ligne .pts { font-weight: 800; font-variant-numeric: tabular-nums; }
 .voile { position: fixed; inset: 0; background: rgba(12, 18, 32, .7); display: grid; place-items: center; z-index: 50; padding: 16px; }
 .voile .carte { max-width: 420px; width: 100%; }
 
-@media (max-width: 520px) {
-  .etape-carte { gap: 6px; padding-right: 6px; }
-  .etape-carte .poignee { width: 34px; }
-  .etape-carte .texte { font-size: .92rem; }
-  .btn-mini { width: 36px; height: 36px; }
-  .etape-carte .ctrl { flex-direction: column; }
+/* ---------- Téléphone : démontage compact au-dessus, cartes en dessous ---------- */
+@media (max-width: 760px) {
+  .plateau { grid-template-columns: 1fr; gap: 12px; }
+  .colonne-demontage { position: static; padding: 10px 12px; }
+  /* En cours de jeu, on ne garde que la dernière étape trouvée et la case « ? » */
+  .pistes:not(.complet) .piste.vide,
+  .pistes:not(.complet) .piste.remplie:not(.recente) { display: none; }
+  .question-suivante { font-size: 1.1rem; }
+  .plateau + #fin-sequence, .entete-seq { margin-bottom: 6px; }
+  #zone-sequence h2 { font-size: 1.15rem; margin-bottom: .4em; }
+  .colonne-demontage .carte-titre { margin-bottom: 4px; }
+  .progression { margin-bottom: 6px; }
+  .piste { min-height: 32px; padding: 4px 8px; }
+  .carte-choix { padding: 10px 12px; gap: 10px; }
 }
-html.projection .etape-carte .texte { font-size: 1.05rem; }
+html.projection .carte-choix .texte { font-size: 1.05rem; }

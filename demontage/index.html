@@ -25,8 +25,9 @@
     <!-- ================= ÉCRAN D'ACCUEIL ================= -->
     <section id="ecran-accueil">
       <div class="carte">
-        <h1>Remettez les étapes dans le bon ordre</h1>
-        <p class="doux">Pour chaque réparation, les étapes sont mélangées. Faites-les glisser avec la poignée <b>⠿</b> (ou les flèches ▲ ▼), puis validez. Chaque étape bien placée rapporte des points ; une séquence parfaite rapporte un bonus de rapidité et fait monter le combo. Au niveau Expert, des intrus se cachent dans la liste : écartez-les avec <b>✖</b>.</p>
+        <h1>Démontez dans le bon ordre</h1>
+        <p class="doux">Les étapes sont mélangées : <b>touchez celle qui vient ensuite</b>. Chaque bonne étape rapporte des points, les bonnes réponses à la suite font monter la série 🔥. Après deux erreurs, un indice s'allume. Au niveau Expert, des <b>intrus</b> se cachent parmi les étapes : ne les touchez pas !</p>
+        <p class="petit doux">En salle : chaque carte porte une lettre, la salle l'annonce et le formateur tape la lettre au clavier.</p>
 
         <div class="carte-titre espace-haut">Choisissez un niveau</div>
         <div class="liste-niveaux" id="liste-niveaux"></div>
@@ -61,7 +62,7 @@
       <div class="hud">
         <div class="hud-bloc"><div class="etiquette">Séquence</div><div class="valeur" id="hud-question">1/3</div></div>
         <div class="hud-bloc"><div class="etiquette">Score</div><div class="valeur" id="hud-score">0</div></div>
-        <div class="hud-bloc combo"><div class="etiquette">Combo</div><div class="valeur" id="hud-combo">×0</div></div>
+        <div class="hud-bloc combo"><div class="etiquette">Série</div><div class="valeur" id="hud-combo">×0</div></div>
         <div class="hud-bloc" id="hud-bloc-chrono"><div class="etiquette">Chrono</div><div class="valeur" id="hud-chrono">120</div></div>
         <button class="btn" id="btn-pause" type="button" title="Pause (touche P)">⏸<span class="txt"> Pause</span></button>
       </div>

@@ -4,6 +4,165 @@
 .badge-modele { background: var(--c-primaire); color: #fff; }
 .badge-regle { background: #fff1f0; color: var(--c-ko); border: 1px solid #f6c9c6; font-size: .72rem; vertical-align: middle; white-space: nowrap; }
 
+/* ---------- Liste des étapes à ordonner ---------- */
+.liste-etapes { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.etape-carte {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--c-surface);
+  border: 2px solid var(--c-bord);
+  border-radius: var(--rayon-petit);
+  padding: 8px 8px 8px 4px;
+  box-shadow: var(--ombre);
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+@media (hover: hover) and (pointer: fine) {
+  #liste-etapes .etape-carte:not(.verrou) { cursor: grab; }
+  #liste-etapes .etape-carte:not(.verrou):hover { border-color: var(--c-primaire-clair); }
+}
+.etape-carte .poignee {
+  flex: 0 0 auto;
+  width: 40px; min-height: 44px;
+  display: grid; place-items: center;
+  font-size: 1.5rem; line-height: 1;
+  color: var(--c-texte-doux);
+  cursor: grab;
+  touch-action: none;           /* le doigt sur la poignée déplace la carte au lieu de faire défiler */
+  border-radius: 6px;
+}
+.etape-carte .poignee:active { background: var(--c-surface-2); }
+.etape-carte .num {
+  flex: 0 0 auto;
+  width: 1.9em; height: 1.9em; border-radius: 50%;
+  background: var(--c-primaire); color: #fff;
+  display: grid; place-items: center;
+  font-weight: 800; font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+}
+.etape-carte.verrou { padding-left: 10px; }
+.etape-carte .texte { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+.etape-carte .ctrl { flex: 0 0 auto; display: flex; gap: 4px; }
+.note-carte { display: block; font-size: .8rem; font-weight: 800; color: var(--c-ko); margin-top: 2px; }
+
+.btn-mini {
+  appearance: none;
+  width: 40px; height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--c-bord);
+  background: var(--c-surface-2);
+  color: var(--c-texte);
+  font: inherit; font-size: .95rem; font-weight: 800;
+  cursor: pointer;
+  display: grid; place-items: center;
+  padding: 0;
+}
+.btn-mini:hover { background: #e9eef8; }
+.btn-mini:active { transform: scale(.94); }
+.btn-mini:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 1px; }
+.btn-ecarter { color: var(--c-ko); }
+.btn-ecarter:hover { background: var(--c-ko-fond); }
+
+/* Pendant le glisser */
+.etape-carte.en-glisse {
+  z-index: 5;
+  border-color: var(--c-accent);
+  box-shadow: var(--ombre-forte);
+  background: #fffaf2;
+  cursor: grabbing;
+  transition: none;
+}
+.etape-carte.pose { transition: transform .15s ease-out; }
+body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; }
+@keyframes flash-deplacee { from { background: #fff4e6; } to { background: var(--c-surface); } }
+.etape-carte.deplacee { animation: flash-deplacee .4s ease-out; }
+
+/* Cartes écartées (intrus) */
+.liste-etapes.ecartes .etape-carte { background: var(--c-surface-2); border-style: dashed; box-shadow: none; padding-left: 10px; }
+.liste-etapes.ecartes .etape-carte .texte { text-decoration: line-through; text-decoration-color: rgba(208, 52, 44, .5); color: var(--c-texte-doux); }
+.liste-etapes.ecartes .etape-carte .num { background: var(--c-ko); }
+
+/* Résultat */
+.etape-carte.bonne { border-color: var(--c-ok); background: var(--c-ok-fond); }
+.etape-carte.bonne .num { background: var(--c-ok); }
+.etape-carte.mauvaise { border-color: var(--c-ko); background: var(--c-ko-fond); }
+.etape-carte.mauvaise .num { background: var(--c-ko); }
+.liste-etapes.ecartes .etape-carte.bonne { background: var(--c-ok-fond); border-color: var(--c-ok); }
+.liste-etapes.ecartes .etape-carte.mauvaise { background: var(--c-ko-fond); border-color: var(--c-ko); }
+
+/* ---------- Bon ordre ---------- */
+.bon-ordre { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.bon-ordre-ligne { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--c-bord); }
+.bon-ordre-ligne:last-child { border-bottom: 0; }
+.bon-ordre-ligne .num {
+  flex: 0 0 auto; width: 1.8em; height: 1.8em; border-radius: 50%;
+  background: var(--c-ok); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: .85rem;
+}
+.bon-ordre-ligne.libre .num { background: var(--c-primaire-clair); }
+.bon-ordre-ligne .texte { flex: 1 1 auto; font-weight: 600; }
+.note-libre { display: block; font-size: .78rem; font-weight: 700; color: var(--c-primaire-clair); }
+.pourquoi { display: block; font-size: .86rem; font-weight: 400; color: var(--c-texte-doux); margin-top: 2px; }
+.pourquoi.valider { color: var(--c-alerte); font-weight: 700; }
+.liste-intrus { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.liste-intrus li { background: var(--c-ko-fond); border-radius: var(--rayon-petit); padding: 8px 12px; color: var(--c-ko); }
+.liste-intrus .pourquoi { color: var(--c-texte); }
+
+/* ---------- Accueil : leviers de vente ---------- */
+.leviers { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.leviers li {
+  background: #fff4e6; border: 1px solid #f7d4a8; border-radius: var(--rayon-petit);
+  padding: 8px 12px; font-weight: 600;
+}
+.leviers li::before { content: "💬 "; }
+
+/* ---------- Récapitulatif & pause (mêmes motifs que l'ampèremètre) ---------- */
+.retour { margin-top: 14px; }
+.recap-ligne { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--c-bord); }
+.recap-ligne:last-child { border-bottom: 0; }
+.recap-ligne .titre { flex: 1 1 auto; }
+.recap-ligne .pts { font-weight: 800; font-variant-numeric: tabular-nums; }
+.voile { position: fixed; inset: 0; background: rgba(12, 18, 32, .7); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.voile .carte { max-width: 420px; width: 100%; }
+
+@media (max-width: 520px) {
+  .etape-carte { gap: 6px; padding-right: 6px; }
+  .etape-carte .poignee { width: 34px; }
+  .etape-carte .texte { font-size: .92rem; }
+  .btn-mini { width: 36px; height: 36px; }
+  .etape-carte .ctrl { flex-direction: column; }
+}
+html.projection .etape-carte .texte { font-size: 1.05rem; }
+
+/* ---------- Nouveautés ludiques : modes, vies, indices, équipes, confettis ---------- */
+.modes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 8px; }
+.mode-btn { appearance: none; font: inherit; text-align: left; cursor: pointer; display: flex; gap: 12px; align-items: flex-start; background: var(--c-surface); border: 2px solid var(--c-bord); border-radius: var(--rayon); padding: 14px 16px; color: var(--c-texte); transition: border-color .15s, background .15s, transform .08s; }
+.mode-btn:hover { border-color: var(--c-accent); }
+.mode-btn:active { transform: scale(.98); }
+.mode-btn.actif { border-color: var(--c-accent); background: #fff4e6; box-shadow: 0 0 0 3px rgba(242,140,24,.25); }
+.mode-btn .mode-ico { font-size: 2rem; line-height: 1; }
+.mode-btn b { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+.mode-btn .desc { font-size: .88rem; color: var(--c-texte-doux); }
+.vies { display: flex; align-items: center; gap: 4px; font-size: 1.5rem; margin: 6px 0 4px; }
+.vies .coeur { transition: transform .2s, filter .2s, opacity .2s; }
+.vies .coeur.perdu { filter: grayscale(1); opacity: .3; transform: scale(.8); }
+.pas-question { margin-top: 16px; }
+.pas-question .choix { font-weight: 600; }
+.btn-joker { background: #fff5dd; border-color: #f1d28a; color: #7a4f00; }
+.btn-joker:hover { background: #ffeab8; }
+.etape-carte.indice { box-shadow: 0 0 0 3px var(--c-accent); }
+.badge-equipe { background: var(--c-primaire); color: #fff; }
+.badge-equipe.eq-B { background: var(--c-accent); color: #1a1200; }
+#hud-bloc-equipe .valeur { color: var(--c-primaire); }
+#hud-bloc-equipe.eq-B .valeur { color: var(--c-accent-fonce); }
+.confettis { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 60; }
+.confettis span { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; animation-name: tombe; animation-timing-function: ease-in; animation-fill-mode: forwards; }
+@keyframes tombe { to { top: 105%; transform: translateX(40px) rotate(540deg); opacity: .9; } }
+
+/* ---------- Mode « Touchez dans l'ordre » : on touche l'étape suivante ---------- */
 /* ---------- Plateau : démontage (gauche) + cartes à toucher (droite) ---------- */
 .plateau {
   display: grid;
@@ -116,39 +275,6 @@
 .mini-etoiles { font-size: .85rem; white-space: nowrap; }
 .mini-etoiles .eteinte { filter: grayscale(1); opacity: .3; }
 
-/* ---------- Bon ordre (correction et fiches) ---------- */
-.bon-ordre { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-.bon-ordre-ligne { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--c-bord); }
-.bon-ordre-ligne:last-child { border-bottom: 0; }
-.bon-ordre-ligne .num {
-  flex: 0 0 auto; width: 1.8em; height: 1.8em; border-radius: 50%;
-  background: var(--c-ok); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: .85rem;
-}
-.bon-ordre-ligne.libre .num { background: var(--c-primaire-clair); }
-.bon-ordre-ligne .texte { flex: 1 1 auto; font-weight: 600; }
-.note-libre { display: block; font-size: .78rem; font-weight: 700; color: var(--c-primaire-clair); }
-.pourquoi { display: block; font-size: .86rem; font-weight: 400; color: var(--c-texte-doux); margin-top: 2px; }
-.pourquoi.valider { color: var(--c-alerte); font-weight: 700; }
-.liste-intrus { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-.liste-intrus li { background: var(--c-ko-fond); border-radius: var(--rayon-petit); padding: 8px 12px; color: var(--c-ko); }
-.liste-intrus .pourquoi { color: var(--c-texte); }
-.liste-erreurs { padding-left: 0; list-style: none; display: grid; gap: 6px; margin: 8px 0 0; font-size: .92rem; }
-
-/* ---------- Accueil : leviers de vente ---------- */
-.leviers { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.leviers li {
-  background: #fff4e6; border: 1px solid #f7d4a8; border-radius: var(--rayon-petit);
-  padding: 8px 12px; font-weight: 600;
-}
-.leviers li::before { content: "💬 "; }
-
-/* ---------- Récapitulatif & pause (mêmes motifs que l'ampèremètre) ---------- */
-.recap-ligne { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--c-bord); }
-.recap-ligne:last-child { border-bottom: 0; }
-.recap-ligne .titre { flex: 1 1 auto; min-width: 0; }
-.recap-ligne .pts { font-weight: 800; font-variant-numeric: tabular-nums; }
-.voile { position: fixed; inset: 0; background: rgba(12, 18, 32, .7); display: grid; place-items: center; z-index: 50; padding: 16px; }
-.voile .carte { max-width: 420px; width: 100%; }
 
 /* ---------- Téléphone : démontage compact au-dessus, cartes en dessous ---------- */
 @media (max-width: 760px) {
@@ -166,3 +292,6 @@
   .carte-choix { padding: 10px 12px; gap: 10px; }
 }
 html.projection .carte-choix .texte { font-size: 1.05rem; }
+
+.mode-btn .conseil { display: inline-block; margin-top: 6px; }
+.liste-erreurs { padding-left: 0; list-style: none; display: grid; gap: 6px; margin: 8px 0 0; font-size: .92rem; }

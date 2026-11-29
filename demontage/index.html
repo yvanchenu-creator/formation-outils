@@ -26,15 +26,21 @@
     <section id="ecran-accueil">
       <div class="carte">
         <h1>Démontez dans le bon ordre</h1>
-        <p class="doux">Les étapes sont mélangées : <b>touchez celle qui vient ensuite</b>. Chaque bonne étape rapporte des points, les bonnes réponses à la suite font monter la série 🔥. Après deux erreurs, un indice s'allume. Au niveau Expert, des <b>intrus</b> se cachent parmi les étapes : ne les touchez pas !</p>
-        <p class="petit doux">En salle : chaque carte porte une lettre, la salle l'annonce et le formateur tape la lettre au clavier.</p>
+        <p class="doux">Les étapes d'une réparation sont mélangées : retrouvez le bon ordre. Les 4 règles de sécurité font partie de chaque séquence, et au niveau Expert des <b>intrus</b> (mauvaises pratiques) se cachent parmi les étapes.</p>
 
+        <div class="carte-titre espace-haut">Choisissez un mode de jeu</div>
+        <div class="modes">
+          <button class="mode-btn actif" type="button" data-mode="touche" aria-pressed="true"><span class="mode-ico">👆</span><span><b>Touchez dans l'ordre</b><span class="desc">Touchez l'étape qui vient ensuite. Erreur : on le voit tout de suite, et après 2 erreurs la bonne carte clignote. En salle, annoncez la lettre de la carte.</span><span class="badge badge-ok conseil">Le plus simple</span></span></button>
+          <button class="mode-btn" type="button" data-mode="pas" aria-pressed="false"><span class="mode-ico">👣</span><span><b>Pas à pas</b><span class="desc">Choisissez la bonne étape suivante parmi 3 cartes. 3 vies par séquence, attention aux pièges !</span></span></button>
+          <button class="mode-btn" type="button" data-mode="ordre" aria-pressed="false"><span class="mode-ico">🧩</span><span><b>Remettre dans l'ordre</b><span class="desc">Toutes les cartes sont mélangées : glissez-les à leur place, puis validez. 3 indices pour toute la partie.</span></span></button>
+        </div>
         <div class="carte-titre espace-haut">Choisissez un niveau</div>
         <div class="liste-niveaux" id="liste-niveaux"></div>
 
         <div class="ligne-boutons" style="justify-content:flex-start">
           <label class="interrupteur"><input type="checkbox" id="opt-chrono" checked> Chrono activé</label>
           <label class="interrupteur"><input type="checkbox" id="opt-melange" checked> Séquences dans le désordre</label>
+          <label class="interrupteur"><input type="checkbox" id="opt-equipes"> 👥 Duel en 2 équipes (A et B jouent à tour de rôle)</label>
         </div>
       </div>
 
@@ -60,9 +66,10 @@
     <!-- ================= ÉCRAN DE JEU ================= -->
     <section id="ecran-jeu" class="cache">
       <div class="hud">
+        <div class="hud-bloc cache" id="hud-bloc-equipe"><div class="etiquette">À jouer</div><div class="valeur" id="hud-equipe">A</div></div>
         <div class="hud-bloc"><div class="etiquette">Séquence</div><div class="valeur" id="hud-question">1/3</div></div>
         <div class="hud-bloc"><div class="etiquette">Score</div><div class="valeur" id="hud-score">0</div></div>
-        <div class="hud-bloc combo"><div class="etiquette">Série</div><div class="valeur" id="hud-combo">×0</div></div>
+        <div class="hud-bloc combo"><div class="etiquette">Combo</div><div class="valeur" id="hud-combo">×0</div></div>
         <div class="hud-bloc" id="hud-bloc-chrono"><div class="etiquette">Chrono</div><div class="valeur" id="hud-chrono">120</div></div>
         <button class="btn" id="btn-pause" type="button" title="Pause (touche P)">⏸<span class="txt"> Pause</span></button>
       </div>

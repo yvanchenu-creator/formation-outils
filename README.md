@@ -15,6 +15,19 @@ Aucune installation, aucune connexion Internet nécessaire : ouvrez `index.html`
 | Escape game de fin de formation | `escape/` | ✅ Disponible |
 | Carte des vis par modèle | — | à venir |
 
+## Diffuser aux stagiaires (sans compte)
+
+Le site est publié avec GitHub Pages : https://yvanchenu-creator.github.io/formation-outils/
+
+- `stagiaires/index.html` : page pour les stagiaires avec l'ampèremètre, le démontage et l'escape game,
+  un QR code par outil (cliquer pour l'afficher en grand au vidéoprojecteur) et un QR unique pour la page.
+  Lien à donner : https://yvanchenu-creator.github.io/formation-outils/stagiaires/
+- Les QR codes sont des images fixes dans `stagiaires/qr/`. Si l'adresse du site change, il faut les refaire.
+- Activer Pages : dépôt GitHub → Settings → Pages → Source « Deploy from a branch », branche `main`,
+  dossier `/ (root)` → Save. Le site est à jour une à deux minutes après chaque fusion dans `main`.
+- Attention : le site est public. Les fiches formateur (solutions, code du cadenas de l'escape game)
+  sont accessibles à qui ouvre l'outil.
+
 ## Organisation
 
 ```

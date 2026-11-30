@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outils stagiaires</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <style>
+    .intro { margin: 0 0 16px; }
+    .outils-st { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .outils-st .carte + .carte { margin-top: 0; }
+    .outil-st { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+    .outil-st .icone { font-size: 2.2rem; line-height: 1; }
+    .outil-st h3 { margin: 0; }
+    .outil-st p { margin: 0; flex: 1; }
+    .qr { display: block; width: 100%; max-width: 220px; aspect-ratio: 1; padding: 0; border: 1px solid var(--c-bord);
+          border-radius: 10px; background: #fff; cursor: zoom-in; }
+    .qr img { display: block; width: 100%; height: 100%; }
+    .outil-st .btn { width: 100%; max-width: 220px; justify-content: center; text-decoration: none; }
+    .page-qr { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .page-qr .qr { max-width: 140px; }
+    .page-qr .url { word-break: break-all; }
+
+    /* QR en grand pour la projection */
+    #zoom { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 16px; padding: 16px; background: rgba(10, 15, 28, .92); cursor: zoom-out; }
+    #zoom.cache { display: none; }
+    #zoom img { width: min(80vh, 90vw); height: min(80vh, 90vw); background: #fff; border-radius: 12px; }
+    #zoom .titre { color: #fff; font-size: clamp(1.2rem, 3vw, 2rem); font-weight: 700; text-align: center; }
+
+    /* Sur téléphone, le QR ne sert à rien : on met le bouton en avant */
+    @media (max-width: 600px) {
+      .outil-st .qr { display: none; }
+      .page-qr { display: none; }
+    }
+    @media print {
+      .barre-haut, #zoom, .outil-st .btn { display: none !important; }
+      .outil-st, .carte { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="barre-haut">
+    <div class="conteneur">
+      <div class="titre-outil">🔧 Outils de formation — stagiaires</div>
+      <div class="actions">
+        <button class="btn-icone" id="btn-projection" type="button" aria-pressed="false" title="Mode projection (textes plus grands)">🖥️</button>
+        <button class="btn-icone" id="btn-plein-ecran" type="button" title="Plein écran">⛶</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="conteneur">
+    <p class="intro doux">Scannez le QR code avec l'appareil photo de votre téléphone, ou touchez « Ouvrir ».
+      Aucun compte, aucune installation.</p>
+
+    <div class="outils-st">
+      <div class="carte outil-st">
+        <div class="icone">⚡</div>
+        <h3>Simulateur ampèremètre USB</h3>
+        <p class="doux petit">Lire la mesure et trouver la panne.</p>
+        <button class="qr" type="button" data-titre="⚡ Simulateur ampèremètre USB" title="Afficher en grand">
+          <img src="qr/ampermetre.svg" alt="QR code du simulateur ampèremètre USB">
+        </button>
+        <a class="btn btn-primaire" href="../ampermetre/index.html">Ouvrir</a>
+      </div>
+
+      <div class="carte outil-st">
+        <div class="icone">🪛</div>
+        <h3>Démontage dans l'ordre</h3>
+        <p class="doux petit">Remettre les étapes dans le bon ordre.</p>
+        <button class="qr" type="button" data-titre="🪛 Démontage dans l'ordre" title="Afficher en grand">
+          <img src="qr/demontage.svg" alt="QR code du jeu démontage dans l'ordre">
+        </button>
+        <a class="btn btn-primaire" href="../demontage/index.html">Ouvrir</a>
+      </div>
+
+      <div class="carte outil-st">
+        <div class="icone">🗝️</div>
+        <h3>Escape game</h3>
+        <p class="doux petit">Le défi de fin de formation : un téléphone client, une heure.</p>
+        <button class="qr" type="button" data-titre="🗝️ Escape game" title="Afficher en grand">
+          <img src="qr/escape.svg" alt="QR code de l'escape game">
+        </button>
+        <a class="btn btn-primaire" href="../escape/index.html">Ouvrir</a>
+      </div>
+    </div>
+
+    <div class="carte espace-haut page-qr">
+      <button class="qr" type="button" data-titre="🔧 Les 3 outils de la formation" title="Afficher en grand">
+        <img src="qr/stagiaires.svg" alt="QR code de cette page">
+      </button>
+      <div>
+        <div class="carte-titre">Un seul QR pour tout</div>
+        <p class="petit doux">Ce QR ouvre cette page sur le téléphone des stagiaires.<br>
+          <span class="url">yvanchenu-creator.github.io/formation-outils/stagiaires/</span></p>
+        <p class="petit doux">Cliquez sur un QR code pour l'afficher en grand au vidéoprojecteur.</p>
+      </div>
+    </div>
+  </main>
+
+  <div id="zoom" class="cache" role="dialog" aria-modal="true" title="Cliquer pour fermer">
+    <div class="titre" id="zoom-titre"></div>
+    <img id="zoom-img" alt="">
+  </div>
+
+  <script src="../shared/contenu.js"></script>
+  <script src="../shared/commun.js"></script>
+  <script>
+    Commun.initBarre();
+    const zoom = document.getElementById("zoom");
+    document.querySelectorAll("button.qr").forEach(function (b) {
+      b.addEventListener("click", function () {
+        const img = b.querySelector("img");
+        document.getElementById("zoom-img").src = img.src;
+        document.getElementById("zoom-img").alt = img.alt;
+        document.getElementById("zoom-titre").textContent = b.dataset.titre;
+        zoom.classList.remove("cache");
+      });
+    });
+    zoom.addEventListener("click", function () { zoom.classList.add("cache"); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") zoom.classList.add("cache"); });
+  </script>
+</body>
+</html>

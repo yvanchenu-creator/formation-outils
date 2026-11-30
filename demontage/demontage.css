@@ -2,7 +2,7 @@
 
 .entete-seq { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
 .badge-modele { background: var(--c-primaire); color: #fff; }
-.badge-regle { background: #fff1f0; color: var(--c-ko); border: 1px solid #f6c9c6; font-size: .72rem; vertical-align: middle; }
+.badge-regle { background: #fff1f0; color: var(--c-ko); border: 1px solid #f6c9c6; font-size: .72rem; vertical-align: middle; white-space: nowrap; }
 
 /* ---------- Liste des étapes à ordonner ---------- */
 .liste-etapes { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
@@ -136,3 +136,162 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; }
   .etape-carte .ctrl { flex-direction: column; }
 }
 html.projection .etape-carte .texte { font-size: 1.05rem; }
+
+/* ---------- Nouveautés ludiques : modes, vies, indices, équipes, confettis ---------- */
+.modes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 8px; }
+.mode-btn { appearance: none; font: inherit; text-align: left; cursor: pointer; display: flex; gap: 12px; align-items: flex-start; background: var(--c-surface); border: 2px solid var(--c-bord); border-radius: var(--rayon); padding: 14px 16px; color: var(--c-texte); transition: border-color .15s, background .15s, transform .08s; }
+.mode-btn:hover { border-color: var(--c-accent); }
+.mode-btn:active { transform: scale(.98); }
+.mode-btn.actif { border-color: var(--c-accent); background: #fff4e6; box-shadow: 0 0 0 3px rgba(242,140,24,.25); }
+.mode-btn .mode-ico { font-size: 2rem; line-height: 1; }
+.mode-btn b { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+.mode-btn .desc { font-size: .88rem; color: var(--c-texte-doux); }
+.vies { display: flex; align-items: center; gap: 4px; font-size: 1.5rem; margin: 6px 0 4px; }
+.vies .coeur { transition: transform .2s, filter .2s, opacity .2s; }
+.vies .coeur.perdu { filter: grayscale(1); opacity: .3; transform: scale(.8); }
+.pas-question { margin-top: 16px; }
+.pas-question .choix { font-weight: 600; }
+.btn-joker { background: #fff5dd; border-color: #f1d28a; color: #7a4f00; }
+.btn-joker:hover { background: #ffeab8; }
+.etape-carte.indice { box-shadow: 0 0 0 3px var(--c-accent); }
+.badge-equipe { background: var(--c-primaire); color: #fff; }
+.badge-equipe.eq-B { background: var(--c-accent); color: #1a1200; }
+#hud-bloc-equipe .valeur { color: var(--c-primaire); }
+#hud-bloc-equipe.eq-B .valeur { color: var(--c-accent-fonce); }
+.confettis { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 60; }
+.confettis span { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; animation-name: tombe; animation-timing-function: ease-in; animation-fill-mode: forwards; }
+@keyframes tombe { to { top: 105%; transform: translateX(40px) rotate(540deg); opacity: .9; } }
+
+/* ---------- Mode « Touchez dans l'ordre » : on touche l'étape suivante ---------- */
+/* ---------- Plateau : démontage (gauche) + cartes à toucher (droite) ---------- */
+.plateau {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 16px;
+  align-items: start;
+}
+.colonne-demontage {
+  background: var(--c-surface);
+  border: 1px solid var(--c-bord);
+  border-radius: var(--rayon);
+  padding: 14px;
+  position: sticky;
+  top: 76px;
+}
+.compteur { float: right; color: var(--c-primaire); font-size: .9rem; }
+
+.progression { height: 8px; border-radius: 999px; background: var(--c-bord); overflow: hidden; margin-bottom: 10px; }
+.progression > div { height: 100%; background: var(--c-ok); transition: width .3s ease-out; }
+
+.pistes { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.piste {
+  display: flex; gap: 8px; align-items: center;
+  border-radius: var(--rayon-petit);
+  padding: 6px 8px;
+  font-size: .9rem;
+  min-height: 38px;
+}
+.piste .num {
+  flex: 0 0 auto; width: 1.7em; height: 1.7em; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800; font-size: .8rem;
+  background: var(--c-bord); color: var(--c-texte-doux);
+}
+.piste .texte { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+.piste.remplie { background: var(--c-ok-fond); }
+.piste.remplie .num { background: var(--c-ok); color: #fff; }
+.piste.revelee { background: var(--c-surface-2); color: var(--c-texte-doux); }
+.piste.revelee .num { background: var(--c-texte-doux); }
+.piste.derniere { animation: arrivee .35s ease-out; }
+.piste.prochaine { border: 2px dashed var(--c-accent); background: #fff8ef; }
+.piste.prochaine .num { background: var(--c-accent); color: #1a1200; }
+.piste.prochaine .texte { color: var(--c-accent-fonce); font-weight: 800; font-size: 1.1rem; }
+.piste.vide { border: 1px dashed var(--c-bord); min-height: 30px; }
+@keyframes arrivee { 0% { transform: translateX(30px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* ---------- Cartes à toucher ---------- */
+.question-suivante { font-size: 1.25rem; font-weight: 800; margin-bottom: 8px; }
+.message-jeu {
+  min-height: 0;
+  border-radius: var(--rayon-petit);
+  font-size: .95rem;
+  margin-bottom: 0;
+  padding: 0 12px;
+  max-height: 0;
+  overflow: hidden;
+}
+.message-jeu.visible { animation: pop .25s ease-out; max-height: 12em; padding: 8px 12px; margin-bottom: 10px; }
+.message-jeu.ok { background: var(--c-ok-fond); color: #145c34; }
+.message-jeu.ko { background: var(--c-ko-fond); color: #8d1f19; }
+
+.reserve { display: grid; gap: 10px; }
+.carte-choix {
+  appearance: none;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+  display: flex; gap: 12px; align-items: center;
+  background: var(--c-surface);
+  color: var(--c-texte);
+  border: 2px solid var(--c-bord);
+  border-bottom-width: 4px;
+  border-radius: var(--rayon);
+  padding: 12px 14px;
+  cursor: pointer;
+  min-height: 56px;
+  transition: border-color .15s, background .15s, transform .08s;
+  -webkit-tap-highlight-color: transparent;
+}
+.carte-choix .lettre {
+  flex: 0 0 auto;
+  width: 2em; height: 2em; border-radius: 8px;
+  background: var(--c-primaire); color: #fff;
+  display: grid; place-items: center;
+  font-weight: 900;
+}
+.carte-choix .texte { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+@media (hover: hover) { .carte-choix:hover:not([disabled]) { border-color: var(--c-primaire-clair); background: var(--c-surface-2); } }
+.carte-choix:active:not([disabled]) { transform: translateY(2px); border-bottom-width: 2px; }
+.carte-choix:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+.carte-choix[disabled] { cursor: default; }
+.carte-choix.faux { border-color: var(--c-ko); background: var(--c-ko-fond); }
+
+/* Indice : la bonne carte clignote */
+.carte-choix.indice { border-color: var(--c-accent); animation: indice 1s ease-in-out infinite; }
+.carte-choix.indice .lettre { background: var(--c-accent); color: #1a1200; }
+@keyframes indice { 0%, 100% { box-shadow: 0 0 0 0 rgba(242, 140, 24, .55); } 50% { box-shadow: 0 0 0 8px rgba(242, 140, 24, 0); } }
+
+/* Intrus */
+.carte-choix.intrus-touche { background: var(--c-ko-fond); border-color: var(--c-ko); opacity: .8; }
+.carte-choix.intrus-touche .texte { text-decoration: line-through; text-decoration-color: rgba(208, 52, 44, .6); }
+.carte-choix.intrus-touche .lettre { background: var(--c-ko); }
+.carte-choix.intrus-ecarte { background: var(--c-ok-fond); border-color: var(--c-ok); }
+.carte-choix.intrus-ecarte .lettre { background: var(--c-ok); }
+.note-carte { display: block; font-size: .8rem; font-weight: 800; color: var(--c-ko); margin-top: 2px; }
+.note-carte.ok { color: var(--c-ok); }
+
+/* Bilan de fin de séquence */
+.bilan-sequence .etoiles { font-size: 2.2rem; }
+.etoiles.petites { font-size: 1.4rem; }
+.mini-etoiles { font-size: .85rem; white-space: nowrap; }
+.mini-etoiles .eteinte { filter: grayscale(1); opacity: .3; }
+
+
+/* ---------- Téléphone : démontage compact au-dessus, cartes en dessous ---------- */
+@media (max-width: 760px) {
+  .plateau { grid-template-columns: 1fr; gap: 12px; }
+  .colonne-demontage { position: static; padding: 10px 12px; }
+  /* En cours de jeu, on ne garde que la dernière étape trouvée et la case « ? » */
+  .pistes:not(.complet) .piste.vide,
+  .pistes:not(.complet) .piste.remplie:not(.recente) { display: none; }
+  .question-suivante { font-size: 1.1rem; }
+  .plateau + #fin-sequence, .entete-seq { margin-bottom: 6px; }
+  #zone-sequence h2 { font-size: 1.15rem; margin-bottom: .4em; }
+  .colonne-demontage .carte-titre { margin-bottom: 4px; }
+  .progression { margin-bottom: 6px; }
+  .piste { min-height: 32px; padding: 4px 8px; }
+  .carte-choix { padding: 10px 12px; gap: 10px; }
+}
+html.projection .carte-choix .texte { font-size: 1.05rem; }
+
+.mode-btn .conseil { display: inline-block; margin-top: 6px; }
+.liste-erreurs { padding-left: 0; list-style: none; display: grid; gap: 6px; margin: 8px 0 0; font-size: .92rem; }

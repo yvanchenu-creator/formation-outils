@@ -1,7 +1,9 @@
 /* =====================================================================
    LOGIQUE DU JEU « DÉMONTAGE DANS L'ORDRE »
-   Niveaux, chrono, glisser-déposer (souris et doigt), score, combo,
-   intrus, fin de partie, mode correction et fiches formateur.
+   3 modes : « Touchez dans l'ordre » (par défaut), « Pas à pas »
+   (3 cartes, 3 vies) et « Remettre dans l'ordre » (glisser-déposer).
+   Niveaux, chrono, score, combo, intrus, duel en 2 équipes, indices,
+   confettis, fin de partie, mode correction et fiches formateur.
    Les séquences sont dans sequences.js (ne rien changer ici pour
    modifier le contenu).
    ===================================================================== */
@@ -17,6 +19,7 @@
   let partie = null;
   let chrono = null;
   let correction = null;
+  let modeJeu = "touche";
 
   /* ---------------- Préparation d'une séquence ---------------- */
   /* Transforme une séquence du fichier de données en cartes de jeu.
@@ -94,6 +97,10 @@
     partie = {
       niveau, seqs, index: 0, score: 0, combo: 0, comboMax: 0,
       avecChrono: $("opt-chrono").checked,
+      mode: modeJeu,
+      equipes: $("opt-equipes").checked,
+      scoresEq: { A: 0, B: 0 },
+      jokers: 3,
       resultats: [] // { seq, cartes, ordre, ecartes, eval, points, tempsEcoule }
     };
     $("hud-bloc-chrono").classList.toggle("cache", !partie.avecChrono);
@@ -136,20 +143,21 @@
   /* ---------------- Séquence en cours ---------------- */
   function afficherSequence() {
     const seq = partie.seqs[partie.index];
-    const cartes = preparer(seq);
-    partie.courant = { seq, cartes, ordre: melangerCartes(cartes), ecartes: new Set(), valide: false };
-
     $("hud-question").textContent = (partie.index + 1) + "/" + partie.seqs.length;
     majHud();
+
+    if (partie.mode === "pas") {
+      construirePas(seq);
+    } else if (partie.mode === "touche") {
+      construireTouche(seq);
+    } else {
+    const cartes = preparer(seq);
+    partie.courant = { seq, cartes, ordre: melangerCartes(cartes), ecartes: new Set(), valide: false, penalite: 0 };
 
     const avecIntrus = (seq.intrus || []).length > 0;
     $("zone-sequence").innerHTML = `
       <div class="pop">
-        <div class="entete-seq">
-          <span class="badge">Niveau ${seq.niveau}</span>
-          <span class="badge badge-modele">📱 ${echapper(seq.modele)}</span>
-          ${avecIntrus ? `<span class="badge badge-alerte">✖ ${seq.intrus.length} intrus à écarter</span>` : ""}
-        </div>
+        ${enteteSeq(seq, avecIntrus ? `<span class="badge badge-alerte">✖ ${seq.intrus.length} intrus à écarter</span>` : "")}
         <h2>${echapper(seq.titre)}</h2>
         <p class="doux">${echapper(seq.consigne)}</p>
         <ol class="liste-etapes" id="liste-etapes"></ol>
@@ -160,10 +168,12 @@
         <div class="ligne-boutons" id="ligne-valider">
           <button class="btn btn-primaire btn-grand" id="btn-valider" type="button">✔ Valider mon ordre</button>
         </div>
+        <div class="ligne-boutons" id="zone-joker">${htmlJoker()}</div>
         <div class="retour" id="retour"></div>
       </div>`;
     rendreListe();
     $("btn-valider").addEventListener("click", () => valider(false));
+    }
 
     if (chrono) chrono.arreter();
     if (partie.avecChrono) {
@@ -179,7 +189,7 @@
         const entier = Math.ceil(restant);
         if (entier !== dernierEntier && entier <= 5 && entier > 0) sons.tic();
         dernierEntier = entier;
-      }, () => valider(true));
+      }, () => (partie.courant && partie.courant.pas ? finPas(true) : partie.courant && partie.courant.touche ? finTouche(true) : valider(true)));
       $("hud-chrono").textContent = duree;
       $("chrono-barre").firstElementChild.style.width = "100%";
       $("chrono-barre").classList.remove("moyen", "urgent");
@@ -323,6 +333,442 @@
     renumeroter();
   }
 
+  /* ---------------- Équipes, points, indices, confettis ---------------- */
+  function equipeCourante() { return partie.index % 2 === 0 ? "A" : "B"; }
+
+  function ajouterPoints(p) {
+    partie.score += p;
+    if (partie.equipes) partie.scoresEq[equipeCourante()] += p;
+  }
+
+  function libelleSuivant(derniere) {
+    if (derniere) return "Voir mon score 🏁";
+    return partie.equipes ? "Au tour de l'équipe " + (equipeCourante() === "A" ? "B" : "A") + " →" : "Séquence suivante →";
+  }
+
+  function enteteSeq(seq, extra) {
+    return `<div class="entete-seq">
+          ${partie.equipes ? `<span class="badge badge-equipe eq-${equipeCourante()}">👥 Équipe ${equipeCourante()}</span>` : ""}
+          <span class="badge">Niveau ${seq.niveau}</span>
+          <span class="badge badge-modele">📱 ${echapper(seq.modele)}</span>
+          ${extra || ""}
+        </div>`;
+  }
+
+  function confettis() {
+    try { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) { /* ignoré */ }
+    const couleurs = ["#f28c18", "#2a56b5", "#1f9d55", "#d0342c", "#ffd36b"];
+    const boite = document.createElement("div");
+    boite.className = "confettis";
+    for (let i = 0; i < 70; i++) {
+      const s = document.createElement("span");
+      s.style.left = (Math.random() * 100) + "%";
+      s.style.background = couleurs[i % couleurs.length];
+      s.style.animationDelay = (Math.random() * 0.4) + "s";
+      s.style.animationDuration = (1.2 + Math.random() * 1.2) + "s";
+      s.style.transform = "rotate(" + Math.round(Math.random() * 360) + "deg)";
+      boite.appendChild(s);
+    }
+    document.body.appendChild(boite);
+    setTimeout(() => boite.remove(), 2800);
+  }
+
+  function htmlJoker() {
+    const n = partie.jokers;
+    return `<button class="btn btn-joker" type="button" data-joker="1" ${n > 0 ? "" : "disabled"}>💡 Indice <span class="petit">(${n} restant${n > 1 ? "s" : ""} · −20 pts)</span></button>`;
+  }
+  function majJoker() { const z = $("zone-joker"); if (z) z.innerHTML = htmlJoker(); }
+
+  function flashCarte(id) {
+    const li = document.querySelector(`#zone-sequence [data-id="${id}"]`);
+    if (li) { li.classList.remove("deplacee"); void li.offsetWidth; li.classList.add("deplacee", "indice"); }
+  }
+
+  /* Indice : en mode ordre, corrige UNE erreur ; en Pas à pas, retire une mauvaise carte */
+  function utiliserJoker() {
+    const c = partie.courant;
+    if (!c || c.valide || partie.jokers <= 0) return;
+    if (chrono && chrono.enPause) return;
+    if (c.pas) {
+      const { bonnes } = attendues();
+      const faux = [...document.querySelectorAll("#pas-choix [data-pas]:not([disabled])")].filter(b => !bonnes.some(x => x.id === b.dataset.pas));
+      if (!faux.length) return;
+      const b = melanger(faux)[0];
+      b.disabled = true; b.classList.add("estompe");
+    } else {
+      lireOrdreDepuisPage();
+      const ecarteeATort = c.ordre.find(x => x.vrai && c.ecartes.has(x.id));
+      const intrusRestant = c.ordre.find(x => !x.vrai && !c.ecartes.has(x.id));
+      if (ecarteeATort) { c.ecartes.delete(ecarteeATort.id); rendreListe(); flashCarte(ecarteeATort.id); }
+      else if (intrusRestant) { c.ecartes.add(intrusRestant.id); rendreListe(); flashCarte(intrusRestant.id); }
+      else {
+        const vraies = c.ordre.filter(x => x.vrai && !c.ecartes.has(x.id));
+        const attendus = vraies.map(x => x.rang).sort((a, b) => a - b);
+        const i = vraies.findIndex((x, p) => x.rang !== attendus[p]);
+        if (i < 0) { $("retour").innerHTML = '<div class="encadre encadre-ok pop"><strong>👍 Tout est déjà bien placé !</strong>Validez votre ordre.</div>'; return; }
+        const cible = vraies.find((x, p) => p > i && x.rang === attendus[i]);
+        if (!cible) return;
+        c.ordre = c.ordre.filter(x => x !== cible);
+        c.ordre.splice(c.ordre.indexOf(vraies[i]), 0, cible);
+        rendreListe(); flashCarte(cible.id);
+      }
+    }
+    partie.jokers--;
+    c.penalite += 20;
+    sons.tic();
+    majJoker();
+  }
+
+  /* ---------------- Mode « Pas à pas » ---------------- */
+  function construirePas(seq) {
+    const cartes = preparer(seq);
+    partie.courant = { seq, cartes, pas: true, faites: [], vies: 3, rates: new Set(), choisisIntrus: new Set(), valide: false, ordre: [], ecartes: new Set(), penalite: 0 };
+    const nbIntrus = (seq.intrus || []).length;
+    $("zone-sequence").innerHTML = `
+      <div class="pop">
+        ${enteteSeq(seq, `<span class="badge badge-alerte">👣 Pas à pas</span>${nbIntrus ? `<span class="badge badge-ko">⚠ ${nbIntrus} pièges cachés</span>` : ""}`)}
+        <h2>${echapper(seq.titre)}</h2>
+        <p class="doux">${echapper(seq.consigne)} Quelle est la prochaine étape ? Choisissez la bonne carte (touches 1, 2, 3). Chaque erreur coûte une vie.</p>
+        <div class="vies" id="vies"></div>
+        <ol class="liste-etapes" id="pas-faites"></ol>
+        <div class="pas-question" id="pas-question"></div>
+        <div class="ligne-boutons" id="zone-joker">${htmlJoker()}</div>
+        <div class="retour" id="retour"></div>
+      </div>`;
+    majVies();
+    prochainPas();
+  }
+
+  function majVies() {
+    const c = partie.courant;
+    $("vies").innerHTML = [0, 1, 2].map(i => `<span class="coeur${i < c.vies ? "" : " perdu"}">❤️</span>`).join("") +
+      `<span class="doux petit">&nbsp;${c.vies} vie${c.vies > 1 ? "s" : ""}</span>`;
+  }
+
+  /* Étapes encore à faire, et celles qui peuvent venir maintenant */
+  function attendues() {
+    const c = partie.courant;
+    const restantes = c.cartes.filter(x => x.vrai && !c.faites.includes(x));
+    if (!restantes.length) return { restantes, bonnes: [] };
+    const rmin = Math.min(...restantes.map(x => x.rang));
+    return { restantes, bonnes: restantes.filter(x => x.rang === rmin) };
+  }
+
+  function prochainPas() {
+    const c = partie.courant;
+    const { restantes, bonnes } = attendues();
+    if (!bonnes.length) { finPas(false); return; }
+    const bonne = melanger(bonnes)[0];
+    let leurres = melanger(restantes.filter(x => x.rang !== bonne.rang)).slice(0, 2);
+    const intrus = melanger(c.cartes.filter(x => !x.vrai && !c.choisisIntrus.has(x.id)));
+    if (intrus.length && (leurres.length < 2 || Math.random() < 0.5)) leurres = leurres.slice(0, 1).concat(intrus[0]);
+    c.propositions = melanger([bonne].concat(leurres.slice(0, 2)));
+    const total = c.cartes.filter(x => x.vrai).length;
+    $("pas-question").innerHTML = `<div class="carte-titre">Étape ${c.faites.length + 1} sur ${total}</div>
+      <div class="choix-liste" id="pas-choix">${c.propositions.map((x, i) =>
+        `<button class="choix pop" type="button" data-pas="${x.id}"><span class="touche">${i + 1}</span><span>${echapper(x.texte)}</span></button>`).join("")}</div>
+      <div id="pas-message"></div>`;
+  }
+
+  function choisirPas(id, bouton) {
+    const c = partie.courant;
+    if (!c || !c.pas || c.valide) return;
+    if (chrono && chrono.enPause) return;
+    const carte = c.cartes.find(x => x.id === id);
+    const { bonnes } = attendues();
+    if (bonnes.includes(carte)) {
+      c.faites.push(carte);
+      sons.bon();
+      $("pas-faites").insertAdjacentHTML("beforeend", htmlCarte(carte, c.faites.length, { verrou: true, juste: c.rates.has(carte.rang) ? undefined : true }));
+      $("pas-faites").lastElementChild.classList.add("pop");
+      if (!attendues().bonnes.length) { finPas(false); return; }
+      prochainPas();
+      if (carte.etape.pourquoi) $("pas-message").innerHTML = `<div class="encadre encadre-ok pop"><strong>✔ Bien vu !</strong>${echapper(carte.etape.pourquoi)}</div>`;
+    } else {
+      c.vies--;
+      bonnes.forEach(b => c.rates.add(b.rang));
+      if (!carte.vrai) c.choisisIntrus.add(carte.id);
+      sons.mauvais();
+      bouton.classList.add("mauvaise", "secousse");
+      bouton.disabled = true;
+      const pourquoi = !carte.vrai
+        ? "Intrus ! " + (carte.etape.pourquoi || "Cette étape ne doit jamais être faite.")
+        : "Trop tôt : cette étape vient plus tard (place n°" + carte.places.join(" ou ") + ").";
+      $("pas-message").innerHTML = `<div class="encadre encadre-ko pop"><strong>💔 Une vie en moins</strong>${echapper(pourquoi)}</div>`;
+      majVies();
+      if (c.vies <= 0) finPas(false, true);
+    }
+  }
+
+  function finPas(tempsEcoule, plusDeVies) {
+    const c = partie.courant;
+    if (!c || c.valide) return;
+    c.valide = true;
+    if (chrono) chrono.arreter();
+    const vraies = c.cartes.filter(x => x.vrai);
+    const intrus = c.cartes.filter(x => !x.vrai);
+    const parJuste = new Map();
+    vraies.forEach(x => parJuste.set(x.id, c.faites.includes(x) && !c.rates.has(x.rang)));
+    intrus.forEach(x => parJuste.set(x.id, !c.choisisIntrus.has(x.id)));
+    const bons = [...parJuste.values()].filter(Boolean).length;
+    const res = { parJuste, bons, total: c.cartes.length, parfait: bons === c.cartes.length };
+    c.ordre = c.faites.concat(vraies.filter(x => !c.faites.includes(x))).concat(intrus);
+    c.ecartes = new Set(intrus.map(x => x.id));
+
+    let points = Math.round(POINTS_SEQUENCE * res.bons / res.total);
+    let bonusTemps = 0, bonusCombo = 0;
+    if (res.parfait) {
+      partie.combo++;
+      partie.comboMax = Math.max(partie.comboMax, partie.combo);
+      bonusTemps = chrono ? Math.round(BONUS_TEMPS_MAX * (chrono.restant / dureeChrono(c.seq))) : 0;
+      bonusCombo = partie.combo > 1 ? BONUS_COMBO * (partie.combo - 1) : 0;
+      points += bonusTemps + bonusCombo;
+      sons.fin();
+      confettis();
+    } else {
+      partie.combo = 0;
+    }
+    points = Math.max(0, points - c.penalite);
+    ajouterPoints(points);
+    partie.resultats.push({ seq: c.seq, cartes: c.cartes, ordre: c.ordre.slice(), ecartes: new Set(c.ecartes), eval: res, points, tempsEcoule });
+    majHud();
+
+    $("pas-question").innerHTML = "";
+    $("zone-joker").innerHTML = "";
+    const derniere = partie.index === partie.seqs.length - 1;
+    const erreurs = 3 - c.vies;
+    const titre = res.parfait ? `✅ Sans faute ! +${points} pts`
+      : plusDeVies ? `💔 Plus de vies ! +${points} pts`
+      : tempsEcoule ? `⏰ Temps écoulé ! +${points} pts`
+      : `🟠 Terminé avec ${erreurs} erreur${erreurs > 1 ? "s" : ""} · +${points} pts`;
+    const detail = res.parfait
+      ? `Ordre : ${POINTS_SEQUENCE} · rapidité : +${bonusTemps}${bonusCombo ? " · combo : +" + bonusCombo : ""}${c.penalite ? " · indices : −" + c.penalite : ""}`
+      : "Revoyez le bon ordre complet ci-dessous.";
+    $("retour").innerHTML = `
+      <div class="encadre ${res.parfait ? "encadre-ok" : "encadre-ko"} pop"><strong>${titre}</strong>${echapper(detail)}</div>
+      ${res.parfait ? "" : `<div class="carte espace-haut"><div class="carte-titre">Le bon ordre</div>${htmlBonOrdre(c.seq, false)}</div>`}
+      <div class="encadre"><strong>💡 À retenir</strong>${echapper(c.seq.explication)}</div>
+      <div class="ligne-boutons">
+        <button class="btn btn-primaire btn-grand" id="btn-suivant" type="button">${libelleSuivant(derniere)}</button>
+      </div>`;
+    $("btn-suivant").addEventListener("click", suivant);
+    $("btn-suivant").focus({ preventScroll: true });
+    $("retour").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function actionPas(e) {
+    if (e.target.closest("[data-joker]")) { utiliserJoker(); return; }
+    const b = e.target.closest("[data-pas]");
+    if (b && !b.disabled) choisirPas(b.dataset.pas, b);
+  }
+
+  /* ---------------- Mode « Touchez dans l'ordre » ---------------- */
+  /* Toutes les cartes sont visibles, chacune avec une lettre. On touche
+     celle qui vient ensuite : bonne étape, elle rejoint le démontage ;
+     erreur, message immédiat, et après 2 erreurs la bonne carte clignote.
+     Les intrus (niveau Expert) ne doivent pas être touchés. */
+  const LETTRES = "ABCDEFGHIJKLMNOQ";   // pas de P : touche réservée à la pause
+  const POINTS_ETAPE = 10;              // par étape trouvée
+  const BONUS_SERIE = 2;                // par étape déjà enchaînée sans erreur (plafonné)
+  const SERIE_MAX = 5;
+  const BONUS_PARFAIT = 30;             // séquence sans aucune erreur
+  const BONUS_TEMPS_TOUCHE = 30;        // selon le temps restant (si chrono)
+  const ERREURS_AVANT_INDICE = 2;
+
+  function construireTouche(seq) {
+    const cartes = preparer(seq);
+    melanger(cartes).forEach((c, i) => { c.lettre = LETTRES[i]; });
+    partie.courant = {
+      seq, cartes, touche: true, valide: false, penalite: 0,
+      vraies: cartes.filter(c => c.vrai),
+      placees: [], intrusTouches: [], erreurs: [], rates: new Set(),
+      erreursDeSuite: 0, revelees: new Set(), points: 0, animer: false,
+      ordre: [], ecartes: new Set()
+    };
+    const nbIntrus = (seq.intrus || []).length;
+    $("zone-sequence").innerHTML = `
+      <div class="pop">
+        ${enteteSeq(seq, nbIntrus ? `<span class="badge badge-alerte">⚠ ${nbIntrus} intrus cachés : ne les touchez pas !</span>` : "")}
+        <h2>${echapper(seq.titre)}</h2>
+        <div class="plateau">
+          <div class="colonne-demontage">
+            <div class="carte-titre">Votre démontage <span id="compteur-etapes" class="compteur"></span></div>
+            <div class="progression" id="progression"></div>
+            <ol class="pistes" id="pistes"></ol>
+          </div>
+          <div class="colonne-choix">
+            <div class="question-suivante" id="question-suivante"></div>
+            <div class="message-jeu" id="message-jeu" aria-live="polite"></div>
+            <div class="reserve" id="reserve"></div>
+          </div>
+        </div>
+        <div class="retour" id="retour"></div>
+      </div>`;
+    rendreTouche();
+  }
+
+  /* La ou les cartes qu'on peut toucher maintenant */
+  function attenduesTouche() {
+    const c = partie.courant;
+    const restantes = c.vraies.filter(v => !c.placees.includes(v));
+    if (!restantes.length) return [];
+    const rangMin = Math.min(...restantes.map(v => v.rang));
+    return restantes.filter(v => v.rang === rangMin);
+  }
+
+  function rendreTouche() {
+    const c = partie.courant;
+    const total = c.vraies.length;
+    const n = c.placees.length;
+    const attendues = c.valide ? [] : attenduesTouche();
+    const indice = !c.valide && c.erreursDeSuite >= ERREURS_AVANT_INDICE;
+
+    $("compteur-etapes").textContent = n + "/" + total;
+    $("progression").innerHTML = `<div style="width:${(n / total) * 100}%"></div>`;
+
+    // Pistes : étapes trouvées + case « ? » pour la suivante + cases vides
+    $("pistes").classList.toggle("complet", c.valide);
+    $("pistes").innerHTML = c.vraies.map((_, i) => {
+      if (i < n) {
+        const p = c.placees[i];
+        const regle = p.etape.regle ? ` <span class="badge badge-regle">🛡️ Règle ${p.etape.regle}</span>` : "";
+        return `<li class="piste remplie${c.revelees.has(p.id) ? " revelee" : ""}${i === n - 1 && c.animer ? " derniere" : ""}${i === n - 1 ? " recente" : ""}"><span class="num">${i + 1}</span><span class="texte">${echapper(p.texte)}${regle}</span></li>`;
+      }
+      if (i === n && !c.valide) return `<li class="piste prochaine"><span class="num">${i + 1}</span><span class="texte">?</span></li>`;
+      return `<li class="piste vide"><span class="num">${i + 1}</span><span class="texte"></span></li>`;
+    }).join("");
+
+    // Réserve : cartes à toucher (une lettre chacune)
+    $("reserve").innerHTML = c.cartes.map(x => {
+      if (c.placees.includes(x)) return "";
+      const intrusTouche = c.intrusTouches.includes(x);
+      const intrusEvite = c.valide && !x.vrai && !intrusTouche;
+      const classe = intrusTouche ? " intrus-touche" : intrusEvite ? " intrus-ecarte" : (indice && attendues.includes(x)) ? " indice" : "";
+      return `<button class="carte-choix${classe}" type="button" data-touche="${x.id}"${c.valide || intrusTouche ? " disabled" : ""}>
+        <span class="lettre">${intrusTouche || intrusEvite ? "✖" : x.lettre}</span>
+        <span class="texte">${echapper(x.texte)}${intrusTouche ? '<span class="note-carte">Intrus !</span>' : intrusEvite ? '<span class="note-carte ok">Intrus évité 👍</span>' : ""}</span>
+      </button>`;
+    }).join("");
+
+    $("question-suivante").textContent = n === 0 ? "Quelle est la 1ʳᵉ étape ?" : `Et ensuite ? Étape n°${n + 1}`;
+    $("question-suivante").classList.toggle("cache", c.valide);
+  }
+
+  function messageTouche(html, type) {
+    const m = $("message-jeu");
+    m.className = "message-jeu " + (type || "");
+    m.innerHTML = html;
+    void m.offsetWidth;
+    m.classList.add("visible");
+  }
+
+  function choisirTouche(id) {
+    const c = partie && partie.courant;
+    if (!c || !c.touche || c.valide) return;
+    if (chrono && chrono.enPause) return;
+    const carte = c.cartes.find(x => x.id === id);
+    if (!carte || c.placees.includes(carte) || c.intrusTouches.includes(carte)) return;
+
+    const attendues = attenduesTouche();
+    if (attendues.includes(carte)) {
+      // ✅ Bonne étape
+      c.placees.push(carte);
+      c.animer = true;
+      c.erreursDeSuite = 0;
+      partie.combo++;
+      partie.comboMax = Math.max(partie.comboMax, partie.combo);
+      const gain = POINTS_ETAPE + BONUS_SERIE * Math.min(partie.combo - 1, SERIE_MAX);
+      c.points += gain;
+      ajouterPoints(gain);
+      sons.bon();
+      const r = carte.etape.regle;
+      messageTouche(r ? `🛡️ <b>Règle de sécurité n°${r} respectée !</b> +${gain}` :
+        `✅ <b>${["Bien vu !", "Exact !", "Parfait !", "Oui !", "Bravo !"][c.placees.length % 5]}</b> +${gain}${partie.combo >= 3 ? ` · série ×${partie.combo} 🔥` : ""}`, "ok");
+      rendreTouche();
+      majHud();
+      if (c.placees.length === c.vraies.length) finTouche(false);
+    } else {
+      // ❌ Erreur
+      c.erreursDeSuite++;
+      c.animer = false;
+      c.erreurs.push({ choisie: carte, attendue: attendues[0] });
+      attendues.forEach(a => c.rates.add(a.rang));
+      partie.combo = 0;
+      sons.mauvais();
+      if (!carte.vrai) {
+        c.intrusTouches.push(carte);
+        messageTouche(`✖ <b>Intrus !</b> ${echapper(carte.etape.pourquoi || "Cette étape ne fait pas partie d'une bonne réparation.")}`, "ko");
+      } else {
+        messageTouche(`❌ <b>Pas encore !</b> Cette étape vient plus tard.${c.erreursDeSuite >= ERREURS_AVANT_INDICE ? " 💡 Indice : la bonne carte clignote." : ""}`, "ko");
+      }
+      rendreTouche();
+      majHud();
+      const bouton = document.querySelector(`.carte-choix[data-touche="${id}"]`);
+      if (bouton) { bouton.classList.add("secousse", "faux"); setTimeout(() => bouton.classList.remove("secousse", "faux"), 450); }
+    }
+  }
+
+  function finTouche(tempsEcoule) {
+    const c = partie.courant;
+    if (!c || c.valide) return;
+    c.valide = true;
+    if (chrono) chrono.arreter();
+
+    // Temps écoulé : on révèle les étapes manquantes
+    if (tempsEcoule) {
+      c.vraies.forEach(v => { if (!c.placees.includes(v)) { c.placees.push(v); c.revelees.add(v.id); } });
+      partie.combo = 0;
+    }
+
+    // Résultat au même format que les autres modes (récapitulatif, correction)
+    const intrus = c.cartes.filter(x => !x.vrai);
+    const parJuste = new Map();
+    c.vraies.forEach(x => parJuste.set(x.id, !c.revelees.has(x.id) && !c.rates.has(x.rang)));
+    intrus.forEach(x => parJuste.set(x.id, !c.intrusTouches.includes(x)));
+    const bons = [...parJuste.values()].filter(Boolean).length;
+    const res = { parJuste, bons, total: c.cartes.length, parfait: bons === c.cartes.length };
+    c.ordre = c.placees.concat(intrus);
+    c.ecartes = new Set(intrus.map(x => x.id));
+
+    let bonusParfait = 0, bonusTemps = 0;
+    if (!tempsEcoule && c.erreurs.length === 0) bonusParfait = BONUS_PARFAIT;
+    if (!tempsEcoule && chrono) bonusTemps = Math.round(BONUS_TEMPS_TOUCHE * (chrono.restant / dureeChrono(c.seq)));
+    c.points += bonusParfait + bonusTemps;
+    ajouterPoints(bonusParfait + bonusTemps);
+    const fautes = c.erreurs.length + c.revelees.size;
+    const etoiles = fautes === 0 ? 3 : fautes <= 2 ? 2 : fautes <= 5 ? 1 : 0;
+    partie.resultats.push({ seq: c.seq, cartes: c.cartes, ordre: c.ordre.slice(), ecartes: new Set(c.ecartes), eval: res, points: c.points, tempsEcoule, erreurs: c.erreurs.slice() });
+    majHud();
+    rendreTouche();
+    $("message-jeu").className = "message-jeu";
+    if (tempsEcoule) sons.mauvais(); else { sons.fin(); if (res.parfait) confettis(); }
+
+    const derniere = partie.index === partie.seqs.length - 1;
+    const titre = tempsEcoule ? "⏰ Temps écoulé !" : c.erreurs.length === 0 ? "Sans aucune erreur !" :
+      `Terminé avec ${c.erreurs.length} erreur${c.erreurs.length > 1 ? "s" : ""}`;
+    const bonus = [bonusParfait ? `sans faute +${bonusParfait}` : "", bonusTemps ? `rapidité +${bonusTemps}` : ""].filter(Boolean).join(" · ");
+    const nbRev = c.revelees.size;
+    $("retour").innerHTML = `
+      <div class="carte centre pop espace-haut bilan-sequence">
+        <div class="etoiles">${[0, 1, 2].map(i => `<span class="${i < etoiles ? "" : "eteinte"}">⭐</span>`).join("")}</div>
+        <h2>${titre}</h2>
+        <p class="doux">+${c.points} pts${bonus ? " (" + bonus + ")" : ""}${nbRev ? ` · ${nbRev} étape${nbRev > 1 ? "s" : ""} révélée${nbRev > 1 ? "s" : ""}` : ""}</p>
+        <div class="encadre" style="text-align:left"><strong>💡 À retenir</strong>${echapper(c.seq.explication)}</div>
+        ${c.seq.vente ? `<div class="encadre encadre-vente" style="text-align:left"><strong>💬 Levier de vente</strong>${echapper(c.seq.vente)}</div>` : ""}
+        <div class="ligne-boutons">
+          <button class="btn btn-primaire btn-grand" id="btn-suivant" type="button">${libelleSuivant(derniere)}</button>
+        </div>
+      </div>`;
+    $("btn-suivant").addEventListener("click", suivant);
+    $("btn-suivant").focus({ preventScroll: true });
+    $("retour").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function actionTouche(e) {
+    const b = e.target.closest("[data-touche]");
+    if (b && !b.disabled) choisirTouche(b.dataset.touche);
+  }
+
   /* ---------------- Validation ---------------- */
   function valider(tempsEcoule) {
     const c = partie.courant;
@@ -343,16 +789,19 @@
       bonusCombo = partie.combo > 1 ? BONUS_COMBO * (partie.combo - 1) : 0;
       points += bonusTemps + bonusCombo;
       sons.bon();
+      confettis();
     } else {
       partie.combo = 0;
       sons.mauvais();
     }
-    partie.score += points;
+    points = Math.max(0, points - (c.penalite || 0));
+    ajouterPoints(points);
     partie.resultats.push({ seq: c.seq, cartes: c.cartes, ordre: c.ordre.slice(), ecartes: new Set(c.ecartes), eval: res, points, tempsEcoule });
     majHud();
 
     rendreListe(res);
     $("ligne-valider").classList.add("cache");
+    if ($("zone-joker")) $("zone-joker").innerHTML = "";
     if (!res.parfait) $("liste-etapes").classList.add("secousse");
 
     const derniere = partie.index === partie.seqs.length - 1;
@@ -368,7 +817,7 @@
       ${res.parfait ? "" : `<div class="carte espace-haut"><div class="carte-titre">Le bon ordre</div>${htmlBonOrdre(c.seq, false)}</div>`}
       <div class="encadre"><strong>💡 À retenir</strong>${echapper(c.seq.explication)}</div>
       <div class="ligne-boutons">
-        <button class="btn btn-primaire btn-grand" id="btn-suivant" type="button">${derniere ? "Voir mon score 🏁" : "Séquence suivante →"}</button>
+        <button class="btn btn-primaire btn-grand" id="btn-suivant" type="button">${libelleSuivant(derniere)}</button>
       </div>`;
     $("btn-suivant").addEventListener("click", suivant);
     $("btn-suivant").focus({ preventScroll: true });
@@ -376,8 +825,14 @@
   }
 
   function majHud() {
-    $("hud-score").textContent = partie.score;
+    $("hud-score").textContent = partie.equipes ? `A ${partie.scoresEq.A} · B ${partie.scoresEq.B}` : partie.score;
     $("hud-combo").textContent = "×" + partie.combo;
+    const be = $("hud-bloc-equipe");
+    if (be) {
+      be.classList.toggle("cache", !partie.equipes);
+      be.classList.toggle("eq-B", equipeCourante() === "B");
+      $("hud-equipe").textContent = "Équipe " + equipeCourante();
+    }
   }
 
   function suivant() {
@@ -405,9 +860,15 @@
 
     $("fin-etoiles").innerHTML = [0, 1, 2].map(i => `<span class="${i < etoiles ? "" : "eteinte"}">⭐</span>`).join("");
     $("fin-titre").textContent = titres[etoiles];
+    if (partie.equipes) {
+      const a = partie.scoresEq.A, b = partie.scoresEq.B;
+      $("fin-titre").textContent = a === b ? "🤝 Égalité parfaite !" : "🏆 Victoire de l'équipe " + (a > b ? "A" : "B") + " !";
+    }
     $("fin-score").textContent = partie.score + " pts";
     $("fin-detail").textContent = `${bons} étape${bons > 1 ? "s" : ""} juste${bons > 1 ? "s" : ""} sur ${total} · ${parfaites} séquence${parfaites > 1 ? "s" : ""} parfaite${parfaites > 1 ? "s" : ""} sur ${partie.seqs.length} · meilleur combo ×${partie.comboMax}`;
 
+    if (partie.equipes) $("fin-detail").textContent += ` · Équipe A : ${partie.scoresEq.A} pts · Équipe B : ${partie.scoresEq.B} pts`;
+    if (etoiles >= 2 || partie.equipes) confettis();
     const cle = "demontage.record." + partie.niveau;
     const record = stockage.lire(cle, null);
     const nouveau = record === null || partie.score > record;
@@ -473,6 +934,10 @@
           <ol class="liste-etapes">${dansListe.map((x, i) => htmlCarte(x, i + 1, { verrou: true, juste: r.eval.parJuste.get(x.id) })).join("")}</ol>
           ${ecartees.length ? `<div class="carte-titre espace-haut">Vous avez écarté</div>
           <ol class="liste-etapes ecartes">${ecartees.map(x => htmlCarte(x, 0, { verrou: true, ecartee: true, juste: r.eval.parJuste.get(x.id) })).join("")}</ol>` : ""}
+          ${r.erreurs && r.erreurs.length ? `<div class="carte-titre espace-haut">Vos erreurs</div>
+          <ul class="liste-erreurs">${r.erreurs.map(e => e.choisie.vrai
+            ? `<li>❌ « ${echapper(e.choisie.texte)} » (étape n°${e.choisie.rang + 1}) choisie quand c'était le tour de « ${echapper(e.attendue.texte)} » (étape n°${e.attendue.rang + 1}).</li>`
+            : `<li>✖ Intrus touché : « ${echapper(e.choisie.texte)} ».</li>`).join("")}</ul>` : ""}
         </div>`;
     }
 
@@ -523,6 +988,17 @@
     if (enJeu && partie && partie.courant) {
       if (k === "p") { basculerPause(); e.preventDefault(); return; }
       if (chrono && chrono.enPause) return;
+      if (partie.courant.touche && !partie.courant.valide && k.length === 1) {
+        const carte = partie.courant.cartes.find(x => x.lettre.toLowerCase() === k);
+        if (carte) { choisirTouche(carte.id); e.preventDefault(); }
+        return;
+      }
+      if (partie.courant.pas && !partie.courant.valide && ["1", "2", "3"].includes(k)) {
+        const b = document.querySelectorAll("#pas-choix [data-pas]")[Number(k) - 1];
+        if (b && !b.disabled) b.click();
+        e.preventDefault();
+        return;
+      }
       if (partie.courant.valide && k === "enter" && document.activeElement && document.activeElement.id !== "btn-suivant") {
         suivant(); e.preventDefault();
       }
@@ -536,8 +1012,14 @@
   function init() {
     window.Commun.initBarre();
     initAccueil();
+    document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
+      modeJeu = b.dataset.mode;
+      document.querySelectorAll("[data-mode]").forEach(x => { x.classList.toggle("actif", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    }));
     const zone = $("zone-sequence");
     zone.addEventListener("click", actionCarte);
+    zone.addEventListener("click", actionPas);
+    zone.addEventListener("click", actionTouche);
     zone.addEventListener("pointerdown", debutGlisse);
     document.addEventListener("pointermove", moveGlisse, { passive: false });
     document.addEventListener("pointerup", finGlisse);

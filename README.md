@@ -65,11 +65,16 @@ du chargeur et de l'ampèremètre. Chaque point incertain est marqué `aValider`
 
 - 3 niveaux (Débutant, Confirmé, Expert) + parcours complet, 9 séquences
   (iPhone 8, iPhone 11, Samsung Galaxy S, Samsung Galaxy A).
-- Glisser-déposer à la souris ou au doigt (poignée ⠿), ou flèches ▲ ▼.
-- Les 4 règles de sécurité font partie de chaque séquence (badge 🛡️ en correction).
-- Niveau Expert : des **intrus** (mauvaises pratiques) à écarter avec ✖.
-- Points au prorata des étapes bien placées ; séquence parfaite = bonus de rapidité + combo.
-- Mode correction (votre ordre / bon ordre, explications, sécurité, levier de vente)
+- 3 modes de jeu :
+  - **👆 Touchez dans l'ordre** (par défaut, le plus simple) : on touche l'étape qui vient
+    ensuite. Retour immédiat, série 🔥, et après 2 erreurs la bonne carte clignote. Chaque carte
+    porte une lettre : en salle, le groupe annonce la lettre et le formateur la tape au clavier.
+  - **👣 Pas à pas** : choisir la bonne étape parmi 3 cartes, 3 vies par séquence.
+  - **🧩 Remettre dans l'ordre** : glisser-déposer (souris ou doigt) puis valider, 3 indices par partie.
+- **👥 Duel en 2 équipes** (A et B jouent à tour de rôle), confettis sur les séquences parfaites.
+- Les 4 règles de sécurité font partie de chaque séquence (badge 🛡️).
+- Niveau Expert : des **intrus** (mauvaises pratiques) se cachent parmi les étapes.
+- Mode correction (bon ordre, vos erreurs, explications, sécurité, levier de vente)
   et « Voir toutes les fiches » pour le formateur.
 
 ### Modifier une séquence

@@ -13,7 +13,7 @@
 
   /* Valeur de la courbe à l'instant t (interpolation linéaire entre les points) */
   function valeurA(points, t, index) {
-    if (t <= points[0][0]) return points[0][index] ?? points[0][1];
+    if (t <= points[0][0]) return points[0][index];
     for (let i = 1; i < points.length; i++) {
       const [t1] = points[i];
       if (t <= t1) {
@@ -128,7 +128,7 @@
     }
 
     function boucle(ts) {
-      const t = (ts - debut) / 1000;
+      const t = Math.max(0, (ts - debut) / 1000);
       const a = courantA(t);
       historique.push({ t, a });
       while (historique.length && historique[0].t < t - FENETRE - 0.5) historique.shift();

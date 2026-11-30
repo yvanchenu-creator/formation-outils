@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz buzzer en équipes</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="buzzer.css">
+</head>
+<body>
+
+  <header class="barre-haut">
+    <div class="conteneur">
+      <div class="titre-outil"><a href="../index.html" title="Retour aux outils">🔔 Quiz buzzer en équipes</a></div>
+      <div class="actions">
+        <button class="btn-icone" id="btn-son" type="button" aria-pressed="false">🔊</button>
+        <button class="btn-icone" id="btn-projection" type="button" aria-pressed="false" title="Mode projection (textes plus grands)">🖥️</button>
+        <button class="btn-icone" id="btn-plein-ecran" type="button" title="Plein écran">⛶</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="conteneur">
+
+    <!-- ================= ÉCRAN D'ACCUEIL : RÉGLAGES ================= -->
+    <section id="ecran-accueil">
+      <div class="carte">
+        <h1>Quiz buzzer en équipes</h1>
+        <p class="doux">La question s'affiche, les buzzers s'ouvrent : la première équipe qui buzze répond à l'oral, le formateur valide. Mauvaise réponse ? Les autres équipes peuvent buzzer à leur tour (rebond). Trois manches de plus en plus difficiles, et des points qui montent avec elles.</p>
+
+        <div class="carte-titre espace-haut">Les équipes</div>
+        <div class="ligne-nb-equipes">
+          <span>Nombre d'équipes :</span>
+          <div class="segment" id="nb-equipes" role="group" aria-label="Nombre d'équipes"></div>
+        </div>
+        <div id="liste-equipes" class="liste-equipes"></div>
+        <p class="petit doux">Cliquez sur une touche pour la changer, puis appuyez sur la nouvelle touche. Les touches 1 à 4, P, R, O, X, Entrée et Espace sont réservées au formateur.</p>
+      </div>
+
+      <div class="grille-2 espace-haut">
+        <div class="carte">
+          <div class="carte-titre">Les manches</div>
+          <div id="liste-manches" class="liste-coches"></div>
+          <div class="carte-titre espace-haut">Les thèmes</div>
+          <div id="liste-themes" class="liste-coches themes"></div>
+        </div>
+        <div class="carte">
+          <div class="carte-titre">Réglages</div>
+          <div class="reglages">
+            <label>Questions par manche
+              <select id="opt-par-manche">
+                <option value="5">5</option><option value="8" selected>8</option><option value="10">10</option><option value="0">Toutes</option>
+              </select></label>
+            <label>Temps de lecture (buzzers fermés)
+              <select id="opt-lecture">
+                <option value="0">Aucun</option><option value="3" selected>3 s</option><option value="5">5 s</option><option value="8">8 s</option>
+              </select></label>
+            <label>Chrono pour buzzer
+              <select id="opt-chrono-buzz">
+                <option value="0">Sans chrono</option><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option>
+              </select></label>
+            <label>Temps pour répondre après le buzz
+              <select id="opt-chrono-reponse">
+                <option value="0">Sans limite</option><option value="5">5 s</option><option value="10" selected>10 s</option><option value="15">15 s</option>
+              </select></label>
+          </div>
+          <label class="interrupteur espace-haut"><input type="checkbox" id="opt-penalite" checked> Mauvaise réponse : −50 % des points de la question</label>
+          <p class="petit doux">Série : à partir de 3 bonnes réponses d'affilée, l'équipe gagne +50 points de bonus par question.</p>
+        </div>
+      </div>
+
+      <div class="ligne-boutons">
+        <button class="btn btn-primaire btn-grand" id="btn-commencer" type="button">🔔 Commencer le quiz</button>
+      </div>
+      <p class="centre petit doux" id="info-questions"></p>
+
+      <div class="grille-2 espace-haut">
+        <div class="carte">
+          <div class="carte-titre">Comment buzzer en salle</div>
+          <ul class="liste-aide">
+            <li><b>Au clavier</b> : chaque équipe a sa touche. Avec un clavier sans fil ou un pavé USB posé au milieu des équipes, c'est le plus rapide.</li>
+            <li><b>À l'écran</b> : les gros boutons de couleur en bas. Pratique sur un écran tactile, une tablette ou un téléphone posé entre deux équipes.</li>
+            <li><b>Le formateur arbitre</b> : si les équipes lèvent la main, cliquez simplement sur le bouton de l'équipe la plus rapide.</li>
+          </ul>
+          <p class="petit doux">⚠ Les buzzers sur le téléphone de chaque équipe, reliés au vidéoprojecteur, demanderaient un serveur ou une connexion : cet outil fonctionne sans Internet, sur un seul appareil.</p>
+        </div>
+        <div class="carte">
+          <div class="carte-titre">Touches du formateur</div>
+          <table class="touches">
+            <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>Réponse annoncée par l'équipe (Vrai = 1, Faux = 2)</td></tr>
+            <tr><td><kbd>O</kbd> / <kbd>X</kbd></td><td>Question ouverte : réponse juste / fausse</td></tr>
+            <tr><td><kbd>R</kbd></td><td>Personne ne trouve : révéler la réponse</td></tr>
+            <tr><td><kbd>Entrée</kbd></td><td>Ouvrir les buzzers tout de suite / question suivante</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Pause</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="carte espace-haut">
+        <div class="carte-titre">Formateur</div>
+        <p class="petit doux">Les fiches reprennent toutes les questions avec la réponse et l'explication, à consulter ou imprimer avant la séance. Les points à valider sont signalés par ⚠. Les questions se modifient dans <code>buzzer/questions.js</code>.</p>
+        <div class="ligne-boutons" style="justify-content:flex-start">
+          <button class="btn" id="btn-fiches" type="button">📋 Voir toutes les fiches</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ÉCRAN DE JEU ================= -->
+    <section id="ecran-jeu" class="cache">
+      <div class="tableau-scores" id="tableau-scores"></div>
+
+      <div class="hud">
+        <div class="hud-bloc"><div class="etiquette">Manche</div><div class="valeur" id="hud-manche">1</div></div>
+        <div class="hud-bloc"><div class="etiquette">Question</div><div class="valeur" id="hud-question">1/8</div></div>
+        <div class="hud-bloc"><div class="etiquette">Points</div><div class="valeur" id="hud-points">100</div></div>
+        <div class="hud-bloc" id="hud-bloc-chrono"><div class="etiquette">Chrono</div><div class="valeur" id="hud-chrono">20</div></div>
+        <button class="btn" id="btn-pause" type="button" title="Pause (touche P)">⏸<span class="txt"> Pause</span></button>
+      </div>
+      <div class="chrono-barre" id="chrono-barre"><div></div></div>
+
+      <div id="zone-question"></div>
+
+      <div class="buzzers" id="buzzers"></div>
+    </section>
+
+    <!-- ================= INTERMÈDE ENTRE DEUX MANCHES ================= -->
+    <section id="ecran-manche" class="cache">
+      <div class="carte centre pop">
+        <div class="carte-titre" id="manche-sur-titre">Fin de la manche</div>
+        <h1 id="manche-titre">Classement</h1>
+        <div id="manche-classement" class="classement"></div>
+        <p class="doux espace-haut" id="manche-suivante"></p>
+        <div class="ligne-boutons">
+          <button class="btn btn-primaire btn-grand" id="btn-manche-suivante" type="button">Manche suivante →</button>
+        </div>
+      </div>
+      <details class="carte espace-haut ajuster">
+        <summary>Ajuster les scores à la main</summary>
+        <div id="manche-ajuster"></div>
+      </details>
+    </section>
+
+    <!-- ================= ÉCRAN DE FIN ================= -->
+    <section id="ecran-fin" class="cache">
+      <div class="carte centre pop">
+        <h1 id="fin-titre">🏆 Bravo !</h1>
+        <div class="podium" id="fin-podium"></div>
+        <div class="ligne-boutons">
+          <button class="btn btn-primaire btn-grand" id="btn-correction" type="button">✅ Mode correction</button>
+          <button class="btn btn-secondaire btn-grand" id="btn-rejouer" type="button">↻ Rejouer</button>
+          <button class="btn btn-grand" id="btn-accueil" type="button">Réglages</button>
+        </div>
+      </div>
+      <div class="carte espace-haut">
+        <div class="carte-titre">Statistiques par équipe</div>
+        <div id="fin-stats"></div>
+      </div>
+      <div class="carte espace-haut" id="fin-a-revoir-carte">
+        <div class="carte-titre">Questions à revoir (personne n'a trouvé)</div>
+        <div id="fin-a-revoir"></div>
+      </div>
+    </section>
+
+    <!-- ================= MODE CORRECTION ================= -->
+    <section id="ecran-correction" class="cache">
+      <div class="hud">
+        <div class="hud-bloc"><div class="etiquette">Correction</div><div class="valeur" id="corr-position">1/8</div></div>
+        <button class="btn" id="corr-prec" type="button">← Précédent</button>
+        <button class="btn btn-secondaire" id="corr-suiv" type="button">Suivant →</button>
+        <button class="btn" id="corr-quitter" type="button">Terminer</button>
+      </div>
+      <div id="zone-correction"></div>
+    </section>
+
+    <!-- ================= FICHES FORMATEUR ================= -->
+    <section id="ecran-fiches" class="cache">
+      <div class="carte">
+        <h1>Fiches formateur</h1>
+        <p class="doux petit">Toutes les questions, avec la réponse et l'explication. ⚠ = point à valider par le formateur.</p>
+        <div class="filtres" id="fiches-filtres"></div>
+        <div class="ligne-boutons" style="justify-content:flex-start">
+          <button class="btn" id="fiches-imprimer" type="button">🖨️ Imprimer</button>
+          <button class="btn btn-secondaire" id="fiches-retour" type="button">← Retour</button>
+        </div>
+      </div>
+      <div id="fiches-liste"></div>
+    </section>
+
+  </main>
+
+  <!-- Pause -->
+  <div id="voile-pause" class="voile cache" role="dialog" aria-modal="true" aria-label="Pause">
+    <div class="carte centre">
+      <h2>⏸ Pause</h2>
+      <p class="doux">Le chrono est arrêté et les buzzers sont bloqués.</p>
+      <button class="btn btn-primaire btn-grand" id="btn-reprendre" type="button">Reprendre</button>
+    </div>
+  </div>
+
+  <!-- Petit message temporaire (trop tôt, rebond…) -->
+  <div id="toast" class="toast cache" role="status" aria-live="polite"></div>
+
+  <script src="../shared/contenu.js"></script>
+  <script src="../shared/commun.js"></script>
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

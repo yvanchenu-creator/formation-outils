@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bonne ou mauvaise soudure</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="soudure.css">
+</head>
+<body>
+
+  <header class="barre-haut">
+    <div class="conteneur">
+      <div class="titre-outil"><a href="../index.html" title="Retour aux outils">🔥 Bonne ou mauvaise soudure</a></div>
+      <div class="actions">
+        <button class="btn-icone" id="btn-son" type="button" aria-pressed="false">🔊</button>
+        <button class="btn-icone" id="btn-projection" type="button" aria-pressed="false" title="Mode projection (textes plus grands)">🖥️</button>
+        <button class="btn-icone" id="btn-plein-ecran" type="button" title="Plein écran">⛶</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="conteneur">
+
+    <!-- ================= ÉCRAN D'ACCUEIL ================= -->
+    <section id="ecran-accueil">
+      <div class="carte">
+        <h1>Bonne ou mauvaise soudure ?</h1>
+        <p class="doux">Une soudure s'affiche, vue au microscope ou en coupe. Jugez-la : <b>👍 Bonne</b> ou <b>👎 Mauvaise</b>. Si elle est mauvaise, trouvez le défaut. Le verdict rapporte 50 points, le bon défaut 50 de plus, et une réponse entièrement juste ajoute un bonus de rapidité et fait monter le combo.</p>
+
+        <div class="carte-titre espace-haut">Choisissez un niveau</div>
+        <div class="liste-niveaux" id="liste-niveaux"></div>
+
+        <div class="ligne-boutons" style="justify-content:flex-start">
+          <label class="interrupteur"><input type="checkbox" id="opt-chrono" checked> Chrono activé</label>
+          <label class="interrupteur"><input type="checkbox" id="opt-melange" checked> Soudures dans le désordre</label>
+        </div>
+      </div>
+
+      <div class="grille-2 espace-haut">
+        <div class="carte">
+          <div class="carte-titre">Ce qu'on regarde sur un joint</div>
+          <ul class="criteres">
+            <li><b>La forme</b> : un congé concave (creusé), qui part du bord de la pastille et remonte sur la patte.</li>
+            <li><b>Le mouillage</b> : l'étain s'étale et « accroche » sur la pastille et la patte, sans faire de boule.</li>
+            <li><b>La quantité</b> : ni pastille à nu, ni boule qui cache la patte.</li>
+            <li><b>Les voisins</b> : pas de pont, pas de bille, pas de trace de surchauffe.</li>
+          </ul>
+          <p class="petit doux">L'aspect brillant ne suffit pas : l'étain sans plomb est naturellement plus mat.</p>
+        </div>
+        <div class="carte">
+          <div class="carte-titre">Les 4 règles de sécurité</div>
+          <div id="accueil-regles"></div>
+          <p class="petit doux espace-haut">Avant toute soudure sur la carte mère : batterie débranchée. Après : on vérifie tout.</p>
+        </div>
+      </div>
+
+      <div class="grille-2 espace-haut">
+        <div class="carte">
+          <div class="carte-titre">La micro-soudure dans l'entonnoir</div>
+          <div id="accueil-entonnoir"></div>
+          <p class="petit doux">On ne sort le fer qu'en bout d'entonnoir, quand la panne est isolée sur la carte.</p>
+        </div>
+        <div class="carte">
+          <div class="carte-titre">Les leviers de vente</div>
+          <ul class="leviers" id="accueil-leviers"></ul>
+        </div>
+      </div>
+
+      <div class="carte espace-haut">
+        <div class="carte-titre">Formateur</div>
+        <p class="petit doux">Le catalogue présente chaque défaut avec un exemple, à projeter avant de jouer. Les fiches reprennent toutes les soudures avec leur correction. Les points à valider sont signalés par ⚠.</p>
+        <div class="ligne-boutons" style="justify-content:flex-start">
+          <button class="btn" id="btn-catalogue" type="button">📖 Catalogue des défauts</button>
+          <button class="btn" id="btn-fiches" type="button">📋 Voir toutes les fiches</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ÉCRAN DE JEU ================= -->
+    <section id="ecran-jeu" class="cache">
+      <div class="hud">
+        <div class="hud-bloc"><div class="etiquette">Soudure</div><div class="valeur" id="hud-question">1/8</div></div>
+        <div class="hud-bloc"><div class="etiquette">Score</div><div class="valeur" id="hud-score">0</div></div>
+        <div class="hud-bloc combo"><div class="etiquette">Combo</div><div class="valeur" id="hud-combo">×0</div></div>
+        <div class="hud-bloc" id="hud-bloc-chrono"><div class="etiquette">Chrono</div><div class="valeur" id="hud-chrono">30</div></div>
+        <button class="btn" id="btn-pause" type="button" title="Pause (touche P)">⏸<span class="txt"> Pause</span></button>
+      </div>
+      <div class="chrono-barre" id="chrono-barre"><div></div></div>
+
+      <div id="zone-cas"></div>
+    </section>
+
+    <!-- ================= ÉCRAN DE FIN ================= -->
+    <section id="ecran-fin" class="cache">
+      <div class="carte centre pop">
+        <div class="etoiles" id="fin-etoiles"></div>
+        <h1 id="fin-titre">Bravo !</h1>
+        <div class="score-final" id="fin-score">0</div>
+        <p class="doux" id="fin-detail"></p>
+        <p id="fin-record" class="badge badge-accent cache">🏆 Nouveau record pour ce niveau !</p>
+        <div class="ligne-boutons">
+          <button class="btn btn-primaire btn-grand" id="btn-correction" type="button">✅ Mode correction</button>
+          <button class="btn btn-secondaire btn-grand" id="btn-rejouer" type="button">↻ Rejouer</button>
+          <button class="btn btn-grand" id="btn-accueil" type="button">Changer de niveau</button>
+        </div>
+      </div>
+      <div class="carte espace-haut" id="fin-a-revoir-carte">
+        <div class="carte-titre">Défauts à revoir</div>
+        <div id="fin-a-revoir"></div>
+      </div>
+      <div class="carte espace-haut">
+        <div class="carte-titre">Récapitulatif</div>
+        <div id="fin-recap"></div>
+      </div>
+    </section>
+
+    <!-- ================= MODE CORRECTION / FICHES / CATALOGUE ================= -->
+    <section id="ecran-correction" class="cache">
+      <div class="hud">
+        <div class="hud-bloc"><div class="etiquette" id="corr-etiquette">Correction</div><div class="valeur" id="corr-position">1/8</div></div>
+        <button class="btn" id="corr-prec" type="button">← Précédent</button>
+        <button class="btn btn-secondaire" id="corr-suiv" type="button">Suivant →</button>
+        <button class="btn" id="corr-quitter" type="button">Terminer</button>
+      </div>
+      <div id="zone-correction"></div>
+    </section>
+
+  </main>
+
+  <!-- Pause -->
+  <div id="voile-pause" class="voile cache" role="dialog" aria-modal="true" aria-label="Pause">
+    <div class="carte centre">
+      <h2>⏸ Pause</h2>
+      <p class="doux">Le temps de discuter en groupe. Le chrono est arrêté et la soudure est masquée.</p>
+      <button class="btn btn-primaire btn-grand" id="btn-reprendre" type="button">Reprendre</button>
+    </div>
+  </div>
+
+  <script src="../shared/contenu.js"></script>
+  <script src="../shared/commun.js"></script>
+  <script src="dessins.js"></script>
+  <script src="cas.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
